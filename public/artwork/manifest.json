@@ -1,0 +1,219 @@
+[
+  {
+    "source": "今日探索/Forest adventure illustration.png",
+    "path": "/artwork/home/forest.png",
+    "width": 260,
+    "height": 230,
+    "sha256": "75047bd8e461519e0c87b48a2a67b780a8b450565b544e28912cd305bd6b15e0"
+  },
+  {
+    "source": "主题学习/Story cover.png",
+    "path": "/artwork/covers/wetland.png",
+    "width": 370,
+    "height": 190,
+    "sha256": "ecd6f2f180a2da62e45989fda5b5bea7e19db748894828cb6f4d2fdcd86d2312"
+  },
+  {
+    "source": "主题学习/Pixel story illustration.png",
+    "path": "/artwork/covers/space.png",
+    "width": 368,
+    "height": 190,
+    "sha256": "eb55b4518f2ab1fa4108b4e16dfcc6b633103265c144ce1e928d8ce507262ffd"
+  },
+  {
+    "source": "主题学习/Story cover (1).png",
+    "path": "/artwork/covers/history.png",
+    "width": 368,
+    "height": 190,
+    "sha256": "4e6ae759d3d767dc9505cc7fe8355b24468b17fcc4f7d58d5199f08b518115c8"
+  },
+  {
+    "source": "pet room background/Room background.png",
+    "path": "/artwork/room/background.png",
+    "width": 808,
+    "height": 412,
+    "sha256": "70f29091c5e271b3adbc0e8d29f38066dfe0e5fa184d4d84adef5831cc4817e5"
+  },
+  {
+    "source": "pets/0a2cbc99f850cb2dd6173826b8c03d22.png",
+    "path": "/artwork/pets/cat.png",
+    "width": 156,
+    "height": 156,
+    "sha256": "bd9ebbe0b88d48cda4c69ac2c08aed66023327c1fd1aeff61a2254c2e8fba4cf"
+  },
+  {
+    "source": "pets/b369713f2179015e599f723f5cfde983.png",
+    "path": "/artwork/pets/rabbit.png",
+    "width": 156,
+    "height": 156,
+    "sha256": "57c7c82b970123a6777e37a51a049b4b8c3b9b8fec1ca844008a82c2f98c5fbd"
+  },
+  {
+    "source": "pets/52087f873af71b8bf7b1c9db768131d0.png",
+    "path": "/artwork/pets/dog.png",
+    "width": 156,
+    "height": 156,
+    "sha256": "e1ba65a42d1bcb392c8e51639eb54f725dd09482a76a25ea4302f7fda19958d3"
+  },
+  {
+    "source": "pets/Capybara sprite.png",
+    "path": "/artwork/pets/capybara.png",
+    "width": 92,
+    "height": 92,
+    "sha256": "802d574b0f4f7944d9bbc137dbf3b425d940078070fd0d799791159e34a90e23"
+  },
+  {
+    "source": "pets/d2a5c040c3260b5a92a6c6401a692765.png",
+    "path": "/artwork/pets/sheep.png",
+    "width": 156,
+    "height": 156,
+    "sha256": "b7ec881944e42e94c704a2de8ee0508c741b56360c8f6e4ebdf1752b26ef2d12"
+  },
+  {
+    "source": "animal emotion/Capybara sprite.png",
+    "path": "/artwork/emotions/capybara/happy.png",
+    "width": 80,
+    "height": 80,
+    "sha256": "2cd257e13e7a62a6032bc42f48888c24528d190b561a6e552bd7e205297c3aa3"
+  },
+  {
+    "source": "animal emotion/Capybara sprite (1).png",
+    "path": "/artwork/emotions/capybara/hungry.png",
+    "width": 80,
+    "height": 80,
+    "sha256": "fcf87771f3f5b37d9c7e0fa46558d6ec626b519fa47d4f1e05af9d31b8cf2bc2"
+  },
+  {
+    "source": "animal emotion/Capybara sprite (2).png",
+    "path": "/artwork/emotions/capybara/sleepy.png",
+    "width": 80,
+    "height": 80,
+    "sha256": "ad9ac13734457f9c0c9aca938dc624bb30818de6b667c0ff217f1691da2fbe1a"
+  },
+  {
+    "source": "animal emotion/Capybara sprite (3).png",
+    "path": "/artwork/emotions/capybara/dirty.png",
+    "width": 80,
+    "height": 80,
+    "sha256": "e2130c375b1eaba4d677d31a5dca0e4467d579ce6da0b6aff66b427de6736adf"
+  },
+  {
+    "source": "animal emotion/Capybara sprite (4).png",
+    "path": "/artwork/emotions/capybara/sad.png",
+    "width": 80,
+    "height": 80,
+    "sha256": "478941e5331274faa341cf549dbfe36c33c93007b638f6143f9ec78e0fd97b29"
+  },
+  {
+    "source": "animal emotion/Capybara sprite (5).png",
+    "path": "/artwork/emotions/capybara/excited.png",
+    "width": 80,
+    "height": 80,
+    "sha256": "6e5c8fd14bc88020b0456f68471efefe7cd911bad6dc81f74a24e94795755d65"
+  },
+  {
+    "source": "level /Capybara sprite.png",
+    "path": "/artwork/growth/capybara/level-2.png",
+    "width": 90,
+    "height": 90,
+    "sha256": "83f64985cfab6c868f033e11eec113e46c0307875b53708d49808bfd8ba0a366"
+  },
+  {
+    "source": "level /Capybara sprite (1).png",
+    "path": "/artwork/growth/capybara/level-3.png",
+    "width": 90,
+    "height": 90,
+    "sha256": "35e0df3e5984074ef7a625c89f5e4cc52c9605d6bc69b7af3c4dfcf6e3e86226"
+  },
+  {
+    "source": "level /Capybara sprite (2).png",
+    "path": "/artwork/growth/capybara/level-4.png",
+    "width": 90,
+    "height": 90,
+    "sha256": "be5c17273a230e8666a67d18b7994d5ee0dc895cb5df4c99dd2d63d0c46db989"
+  },
+  {
+    "source": "level /Capybara sprite (3).png",
+    "path": "/artwork/growth/capybara/level-5.png",
+    "width": 90,
+    "height": 90,
+    "sha256": "2abeb5f534a642569e30707a106037c173e4aa182883b8c9985f63f34630ee3d"
+  },
+  {
+    "source": "items/Item showcase.png",
+    "path": "/artwork/items/carrot.png",
+    "width": 90,
+    "height": 90,
+    "sha256": "3d303b13f15b8f13681588c605f4325eba0d6d0843a4b58b68e4bd31b019af11"
+  },
+  {
+    "source": "items/Item showcase (1).png",
+    "path": "/artwork/items/scarf.png",
+    "width": 90,
+    "height": 90,
+    "sha256": "d90d567e1b95684e742f2ff7b60663beb4ff1332fd9c2f2dc27084439ae41a48"
+  },
+  {
+    "source": "items/Item showcase (2).png",
+    "path": "/artwork/items/soap.png",
+    "width": 90,
+    "height": 90,
+    "sha256": "a6f7f09b081b378bd6dab484855b117b35849d1c1019d5204fd6330329c0c781"
+  },
+  {
+    "source": "items/Item showcase (3).png",
+    "path": "/artwork/items/hat.png",
+    "width": 90,
+    "height": 90,
+    "sha256": "f2f779da8e4f4380ddb8b75d5d79a8c57c78d7a3e615938daab1afa4340aff72"
+  },
+  {
+    "source": "items/Item showcase (4).png",
+    "path": "/artwork/items/ball.png",
+    "width": 90,
+    "height": 90,
+    "sha256": "b006fd38936079b929a8c90d896469484ec657c78b00d9eb00ecf8bd9fdb6a41"
+  },
+  {
+    "source": "items/Item showcase (5).png",
+    "path": "/artwork/items/house.png",
+    "width": 90,
+    "height": 90,
+    "sha256": "11e430c4abe557db60f9ecdaa8df7b2539cca2d6df35ac6e25c1b079d3fbe17c"
+  },
+  {
+    "source": "items/Item sprite.png",
+    "path": "/artwork/items/gift.png",
+    "width": 76,
+    "height": 76,
+    "sha256": "77f9e50cd10340f479afe33a7f07505f120bf7bccbbe5e062cd5da09bc2857cd"
+  },
+  {
+    "source": "topics/Drawn scene.png",
+    "path": "/artwork/examples/wetland-1.png",
+    "width": 408,
+    "height": 188,
+    "sha256": "9495365aa49671f64f436cf3a86ac3572bf1230f5b91141805c38fe640a48a7c"
+  },
+  {
+    "source": "topics/Drawn scene (1).png",
+    "path": "/artwork/examples/wetland-2.png",
+    "width": 408,
+    "height": 188,
+    "sha256": "e59a768043aa6d0d47277f6d81148f67198eb42e81f2b6e60d4f2f928ef581bc"
+  },
+  {
+    "source": "topics/Drawn scene (2).png",
+    "path": "/artwork/examples/wetland-3.png",
+    "width": 408,
+    "height": 188,
+    "sha256": "81595ca4dc9630a913a4b6ce236e0e8db5fabbb9720e9c5d0961ee1ac3e497be"
+  },
+  {
+    "source": "topics/Drawn scene (3).png",
+    "path": "/artwork/examples/wetland-4.png",
+    "width": 408,
+    "height": 188,
+    "sha256": "5b524caffb22ffb6cc1e54e7abec57a3b270304d7ac59784800b48db513ba107"
+  }
+]
