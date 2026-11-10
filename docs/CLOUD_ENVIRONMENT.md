@@ -41,7 +41,7 @@ PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium npm run test:e2e
 
 ## 설정 저장 상태
 
-환경 플랫폼의 초안 조회·저장이 `INVALID_ARGUMENT`으로 실패했습니다. `install_script`와 `start_skill`의 플랫폼 저장 여부는 **확인되지 않았습니다**. 위 문서는 저장소에 보존한 재현 절차입니다. 환경 게시(Publish), GitHub push, Render 배포는 수행하지 않았습니다.
+환경 플랫폼의 초안 조회·저장이 `INVALID_ARGUMENT`으로 실패했습니다. `install_script`와 `start_skill`의 플랫폼 저장 여부는 **확인되지 않았습니다**. 위 문서는 저장소에 보존한 재현 절차입니다. 환경 게시(Publish)와 Render 서비스 생성·배포는 수행하지 않았습니다. 이후 데모 배포 요청에 따라 GitHub의 `main` 브랜치에는 코드를 업로드했습니다.
 
 이 문서와 실제 명령 실행은 환경 설정 게시나 새 작업 스냅샷 복원 성공을 의미하지 않습니다.
 

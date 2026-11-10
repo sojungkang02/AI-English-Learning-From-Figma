@@ -4,6 +4,12 @@
 
 기존 `sojungkang02/AI-Learning-Chinese-Version`의 `d4aadce067fb07f2cf1726d1cbcd95759f3b04f7`을 기반으로 새 저장소에서 작업했습니다. 기존 저장소와 배포 사이트는 수정하지 않았습니다.
 
+## 데모 배포
+
+[Render에서 배포 시작](https://render.com/deploy?repo=https://github.com/sojungkang02/AI-English-Learning-From-Figma)
+
+Render에 로그인하고 저장소 접근을 허용한 뒤 Blueprint 내용을 확인해 배포하세요. 무료 데모 설정은 `render.yaml`에 있습니다. 실제 서비스 주소는 배포 후 Render가 표시합니다. GitHub의 `main`에 코드를 업로드했으며, Render 계정에서의 서비스 생성은 아직 확인하지 않았습니다.
+
 ## 실행
 
 Node.js **24.x**가 필요합니다. 내장 `node:sqlite`를 사용하므로 별도 DB 서버는 필요하지 않습니다.

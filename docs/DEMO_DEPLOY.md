@@ -4,6 +4,10 @@
 배포 브랜치: `main`
 설정 파일: 저장소 루트의 `render.yaml`
 
+[이 저장소로 Render 배포 시작](https://render.com/deploy?repo=https://github.com/sojungkang02/AI-English-Learning-From-Figma)
+
+위 링크가 저장소 선택 화면으로 이동하거나 권한을 요청하면 아래 절차를 따르세요.
+
 ## Render에서 할 일
 
 1. https://dashboard.render.com 에 로그인합니다.
