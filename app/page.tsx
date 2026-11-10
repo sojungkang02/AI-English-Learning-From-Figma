@@ -22,6 +22,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { PixelPet, PixelItem, SceneArt, RoomArt } from "./components/PixelArt";
+import { EmotionPreview } from "./components/EmotionPreview";
 import { artwork, companionEmotion } from "@/lib/artwork";
 import { ComicArtwork } from "./components/PetAvatar";
 import type { Comic, Knowledge } from "@/lib/generation";
@@ -1689,35 +1690,11 @@ export default function Page() {
               {pet.adopted ? (
                 <>
                   {inventoryPanel}
-                  <section className="paper emotions">
-                    <div className="section-heading">
-                      <h2>看懂{pet.name}的小心情</h2>
-                      <span className="muted">情绪预览 · 认真相伴</span>
-                    </div>
-                    <div className="emotion-grid">
-                      {[
-                        ["happy", "开心", "HAPPY", "照顾得刚刚好"],
-                        ["hungry", "饿了", "HUNGRY", "想吃一点点心"],
-                        ["sleepy", "困了", "SLEEPY", "需要安静休息"],
-                        ["dirty", "脏脏", "DIRTY", "沾了小泥点"],
-                        ["sad", "想你", "SAD", "想要你的陪伴"],
-                        ["excited", "兴奋", "EXCITED", "期待新的冒险"],
-                      ].map((e) => (
-                        <div key={e[0]}>
-                          <PixelPet
-                            species={pet.species}
-                            emotion={e[0]}
-                            showEmotion
-                          />
-                          <h3>
-                            {e[1]}{" "}
-                            <span className="pixel-type muted">{e[2]}</span>
-                          </h3>
-                          <p className="muted">{e[3]}</p>
-                        </div>
-                      ))}
-                    </div>
-                  </section>
+                  <EmotionPreview
+                    key={pet.species}
+                    species={pet.species}
+                    name={pet.name}
+                  />
                   <div className="companions-bottom">
                     <section className="paper waiting">
                       <h2>如果暂时没来，我们会这样等待</h2>

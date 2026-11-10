@@ -5,6 +5,8 @@ export function fixture(change: (db: DatabaseSync) => void) {
     resolve(process.env.DATA_DIR || ".data", "comiclingo.sqlite"),
   );
   try {
+    // The live server and other test workers may briefly hold a SQLite write lock.
+    db.exec("PRAGMA busy_timeout=5000");
     change(db);
   } finally {
     db.close();

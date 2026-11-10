@@ -4362,3 +4362,178 @@ footer > .pixel-type {
 .comic-artwork > .generated-comic-pet {
   position: absolute;
 }
+/* Click-to-play emotion previews use the original PNGs for every species. */
+.emotion-preview-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+  font-size: 12px;
+}
+.emotion-preview-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 12px;
+}
+.emotion-preview-toggle[aria-pressed="true"] {
+  border-color: var(--orange);
+  background: #fff0dc;
+}
+.emotion-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  padding: 10px 4px;
+  border: 1px solid transparent;
+  text-align: center;
+}
+.emotion-card:hover,
+.emotion-card.is-playing {
+  background: var(--cream);
+  border-color: var(--line);
+}
+.emotion-card.is-playing {
+  border-color: var(--orange);
+}
+.emotion-title {
+  display: block;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.emotion-title > .pixel-type {
+  font-size: 11px;
+}
+.emotion-description {
+  display: block;
+  font-size: 11px;
+  line-height: 1.6;
+  margin-top: 7px;
+}
+.emotion-grid .emotion-card .pixel-pet > .pet-source-image {
+  animation: none;
+  transform: none;
+  transform-origin: 50% 80%;
+}
+.emotion-grid .emotion-card.is-playing .pet-emotion-happy > .pet-source-image {
+  animation: emotion-preview-happy 1s ease-in-out 3;
+}
+.emotion-grid .emotion-card.is-playing .pet-emotion-hungry > .pet-source-image {
+  animation: emotion-preview-hungry 0.8s ease-in-out 4;
+}
+.emotion-grid .emotion-card.is-playing .pet-emotion-sleepy > .pet-source-image {
+  animation: emotion-preview-sleepy 1.6s ease-in-out 2;
+}
+.emotion-grid .emotion-card.is-playing .pet-emotion-dirty > .pet-source-image {
+  animation: emotion-preview-dirty 0.65s ease-in-out 4;
+}
+.emotion-grid .emotion-card.is-playing .pet-emotion-sad > .pet-source-image {
+  animation: emotion-preview-sad 1.6s ease-in-out 2;
+}
+.emotion-grid
+  .emotion-card.is-playing
+  .pet-emotion-excited
+  > .pet-source-image {
+  animation: emotion-preview-excited 0.65s ease-in-out 5;
+}
+@keyframes emotion-preview-happy {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+  35% {
+    transform: translateY(-8px) rotate(-3deg);
+  }
+  65% {
+    transform: translateY(-2px) rotate(3deg);
+  }
+}
+@keyframes emotion-preview-hungry {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+  30% {
+    transform: translateY(2px) rotate(5deg);
+  }
+  65% {
+    transform: translateY(1px) rotate(-3deg);
+  }
+}
+@keyframes emotion-preview-sleepy {
+  0%,
+  100% {
+    transform: scale(1) rotate(0);
+  }
+  50% {
+    transform: scale(1.035, 0.975) rotate(-2deg);
+  }
+}
+@keyframes emotion-preview-dirty {
+  0%,
+  100% {
+    transform: translateX(0) rotate(0);
+  }
+  20%,
+  60% {
+    transform: translateX(-3px) rotate(-4deg);
+  }
+  40%,
+  80% {
+    transform: translateX(3px) rotate(4deg);
+  }
+}
+@keyframes emotion-preview-sad {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+  40% {
+    transform: translateY(2px) rotate(-5deg);
+  }
+  75% {
+    transform: translateY(1px) rotate(2deg);
+  }
+}
+@keyframes emotion-preview-excited {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+  30% {
+    transform: translateY(-11px) rotate(-5deg);
+  }
+  60% {
+    transform: translateY(-5px) rotate(5deg);
+  }
+}
+@media (max-width: 700px) {
+  .emotions > .section-heading {
+    gap: 12px;
+  }
+  .emotion-preview-controls {
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .emotion-preview-toggle {
+    font-size: 11px;
+  }
+  .emotion-card {
+    padding: 8px 2px;
+  }
+  .emotion-title {
+    font-size: 12px;
+  }
+  .emotion-title > .pixel-type {
+    display: block;
+    font-size: 10px;
+  }
+  .emotion-description {
+    font-size: 10px;
+  }
+}
