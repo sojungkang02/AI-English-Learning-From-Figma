@@ -1950,7 +1950,7 @@ progress.purple::-moz-progress-bar {
 }
 .growth-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 15px;
   margin-top: 22px;
 }
@@ -4575,3 +4575,15 @@ footer > .pixel-type {
 #practice button[aria-pressed=true]:disabled {background:var(--mint);opacity:1}
 #practice [role=status] {min-height:24px}
 #practice .button {margin:16px 16px 16px 0}
+
+.theme-link {display:block;margin:12px 0;font-weight:700;text-decoration:underline}
+.theme-preview {max-width:1160px;margin:auto;padding:3vw}
+.theme-preview h1 {font-size:28px;font-weight:bold;margin:14px 0}
+.theme-animals {display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.theme-preview .room-scene {max-width:760px;margin:auto}
+.theme-preview .growth-grid button {display:grid;justify-items:center;padding:10px;border:1px solid var(--line);background:var(--paper)}
+.theme-preview button[aria-pressed=true]:not(.emotion-card) {background:#fff0dc;border-color:var(--orange);outline:1px solid var(--orange)}
+.theme-preview .growth-grid {margin-bottom:24px}
+.growth-grid .pixel-pet {max-width:100%}
+.room-scene .room-pet {width:14%;left:43%;bottom:14%}
+@media(min-width:701px) and (max-width:1200px){.growth-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}

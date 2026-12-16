@@ -25,7 +25,8 @@ if (
 )
   run("ALTER TABLE adventure_lessons ADD COLUMN earned INTEGER DEFAULT 0");
 
-export const levelThresholds = [0, 100, 250, 450, 700];
+import { levelThresholds } from "./themes";
+export { levelThresholds };
 export function companionLevel(xp: number) {
   return levelThresholds.filter((n) => xp >= n).length;
 }

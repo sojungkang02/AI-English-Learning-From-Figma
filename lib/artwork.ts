@@ -1,7 +1,5 @@
-// Files are copied byte-for-byte from the user's Figma.zip. See public/artwork/manifest.json.
 export const artwork = {
   home: "/artwork/home/forest.png",
-  room: "/artwork/room/background.png",
   covers: {
     wetland: "/artwork/covers/wetland.png",
     space: "/artwork/covers/space.png",
@@ -68,25 +66,13 @@ export function petArtwork(
   showEmotion = false,
 ) {
   const mood = normalizeEmotion(emotion);
-  if (species === "capybara" && showEmotion && mood !== "neutral")
-    return {
-      src: `/artwork/emotions/capybara/${mood}.png`,
-      nativeEmotion: true,
-      level: 1,
-    };
-  const stage = Math.max(1, Math.min(5, Math.floor(level)));
-  if (species === "capybara" && stage > 1)
-    return {
-      src: `/artwork/growth/capybara/level-${stage}.png`,
-      nativeEmotion: false,
-      level: stage,
-    };
-  const key = (
-    species === "white-cat" ? "cat" : species
-  ) as keyof typeof artwork.pets;
+  const stage = Math.max(1, Math.min(6, Math.floor(level)));
+  const key = species === "white-cat" ? "cat" : species;
+  const animal = Object.hasOwn(artwork.pets, key) ? key : "capybara";
+  const pose = showEmotion ? mood : "neutral";
   return {
-    src: artwork.pets[key] || artwork.pets.capybara,
-    nativeEmotion: false,
+    src: `/artwork/themes/${animal}-${stage}-${pose}.png`,
+    nativeEmotion: pose !== "neutral",
     level: stage,
   };
 }

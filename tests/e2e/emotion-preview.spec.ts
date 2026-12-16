@@ -107,7 +107,7 @@ test("dog previews animate the dog, fit mobile, and respect reduced motion", asy
       .evaluateAll((images) =>
         images.every(
           (i) =>
-            i.getAttribute("src") === "/artwork/pets/dog.png" &&
+            i.getAttribute("src")?.startsWith("/artwork/themes/dog-1-") &&
             getComputedStyle(i).animationName !== "none",
         ),
       ),

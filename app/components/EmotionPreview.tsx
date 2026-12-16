@@ -30,9 +30,11 @@ const emotions = [
 
 export function EmotionPreview({
   species,
+  level,
   name,
 }: {
   species: string;
+  level: number;
   name: string;
 }) {
   const [playback, setPlayback] = useState<{ active: string[]; run: number }>({
@@ -92,6 +94,7 @@ export function EmotionPreview({
             <PixelPet
               key={`${emotion.id}-${playback.run}`}
               species={species}
+              level={level}
               emotion={emotion.id}
               showEmotion
             />

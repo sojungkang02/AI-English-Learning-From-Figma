@@ -46,14 +46,11 @@ export function PixelPet({
   const mood = normalizeEmotion(emotion),
     asset = petArtwork(species, level, mood, showEmotion);
   const effect = showEmotion && !asset.nativeEmotion && mood !== "neutral";
-  const bakedOutfit = asset.src.includes("/growth/") && asset.level >= 3;
   const scarf =
-    !bakedOutfit &&
     (equipped.includes("mint-scarf") ||
       equipped.includes("scarf") ||
       equipped.includes("ribbon"));
   const hat =
-    !bakedOutfit &&
     (equipped.includes("explorer-hat") || equipped.includes("hat"));
   return (
     <span
@@ -236,11 +233,11 @@ export function SceneArt({
   );
 }
 
-export function RoomArt() {
+export function RoomArt({level}: {level: number}) {
   return (
     <img
-      src={artwork.room}
-      alt="有窗户、床、浴缸和圆地毯的宠物房间"
+      src={`/artwork/themes/room-${level}.jpg`}
+      alt={`Lv.${level} 伙伴房间`}
       className="room-art"
       width="808"
       height="412"

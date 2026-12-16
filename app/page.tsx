@@ -1,4 +1,5 @@
 "use client";
+import {themes,levelThresholds} from "@/lib/themes";
 import TopicShelf from "./components/TopicShelf";
 
 import { useEffect, useRef, useState } from "react";
@@ -250,7 +251,7 @@ function Meters({
               {
                 label: pet.nextXp
                   ? `到 Lv.${pet.level + 1} · 下一段成长`
-                  : "Lv.5 · 最懂你的朋友",
+                  : "Lv.6 · 暗影幽灵",
                 value: pet.nextXp
                   ? Math.min(100, Math.round((pet.xp / pet.nextXp) * 100))
                   : 100,
@@ -1018,6 +1019,7 @@ export default function Page() {
                             <img src={p.image} alt={p.scene} />
                             <PixelPet
                               className="generated-comic-pet"
+                              level={pet?.level}
                               species={p.cast?.pet.species}
                               equipped={p.cast?.pet.equipped}
                               emotion={p.petState?.emotion}
@@ -1367,6 +1369,7 @@ export default function Page() {
                 <div className="sleep-banner paper mint">
                   <PixelPet
                     species={pet.species}
+                      level={pet.level}
                     emotion="sleepy"
                     showEmotion
                   />
@@ -1391,8 +1394,8 @@ export default function Page() {
                   <div
                     className={"room-scene " + (pet.sleeping ? "sleeping" : "")}
                   >
-                    <RoomArt />
-                    <Badge>▪ {pet.name.toUpperCase()}’S ROOM</Badge>
+                    <RoomArt level={pet.level} />
+                    <Badge>▪ {pet.name.toUpperCase()}’S ROOM · Lv.{pet.level}</Badge>
                     <div className="room-bubble">
                       “
                       {pet.sleeping
@@ -1418,6 +1421,7 @@ export default function Page() {
                       className="room-pet"
                     />
                   </div>
+                  <a className="theme-link" href="/rooms">查看全部 6 个等级的房间与伙伴 →</a>
                   <div className="care-actions">
                     {[
                       {
@@ -1659,6 +1663,7 @@ export default function Page() {
                 <>
                   {inventoryPanel}
                   <EmotionPreview
+                    level={pet.level}
                     key={pet.species}
                     species={pet.species}
                     name={pet.name}
@@ -1691,6 +1696,7 @@ export default function Page() {
                     <section className="paper mint wake-preview">
                       <PixelPet
                         species={pet.species}
+                      level={pet.level}
                         emotion="sleepy"
                         showEmotion
                       />
@@ -1722,7 +1728,7 @@ export default function Page() {
                     ],
                     [
                       "学习，让你们一起成长",
-                      "Lv.1 → Lv.5，逐步解锁照顾与探索能力。",
+                      "Lv.1 → Lv.6，逐步解锁照顾与探索能力。",
                     ],
                     ["相遇之后，认真相伴", "以后只在「我的伙伴」更换伙伴。"],
                   ].map((p) => (
@@ -2294,11 +2300,7 @@ export default function Page() {
                 </p>
                 <div className="growth-grid">
                   {[
-                    ["初次相遇", "喂食 · 摸摸", 0],
-                    ["干净的小伙伴", "解锁洗澡", 100],
-                    ["有自己的风格", "解锁衣服", 250],
-                    ["一起去玩吧", "解锁玩具", 450],
-                    ["最懂你的朋友", "解锁单词提示", 700],
+                    "喂食 · 摸摸", "解锁洗澡", "解锁衣服", "解锁玩具", "解锁单词提示", "解锁幽灵小屋",
                   ].map((g, i) => (
                     <div
                       key={i}
@@ -2319,9 +2321,9 @@ export default function Page() {
                         level={i + 1}
                         emotion="neutral"
                       />
-                      <h3>{g[0]}</h3>
-                      <p>{g[1]}</p>
-                      <small className="muted">{g[2]} 成长值</small>
+                      <h3>{themes[i]}</h3>
+                      <p>{g}</p>
+                      <small className="muted">{levelThresholds[i]} 成长值</small>
                     </div>
                   ))}
                 </div>

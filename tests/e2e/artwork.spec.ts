@@ -47,14 +47,14 @@ test("original Figma artwork is used in home, topic cards, style examples, pets,
       .evaluateAll((images) => images.map((i) => i.getAttribute("src"))),
   ).toEqual(
     ["cat", "rabbit", "dog", "capybara", "sheep"].map(
-      (s) => `/artwork/pets/${s}.png`,
+      (s) => `/artwork/themes/${s}-1-neutral.png`,
     ),
   );
   await decode(page.locator(".friend-portrait img"));
   await page.getByRole("button", { name: "宠物房间", exact: true }).click();
   await expect(page.locator(".room-art")).toHaveAttribute(
     "src",
-    "/artwork/room/background.png",
+    "/artwork/themes/room-1.jpg",
   );
   await decode(page.locator(".room-art"));
   const roomBounds = await page.locator(".room-art").boundingBox();
@@ -101,7 +101,7 @@ test("six capybara expressions use the provided poses and other animals keep the
     await page
       .locator(".emotion-grid .pet-source-image")
       .evaluateAll((images) => images.map((i) => i.getAttribute("src"))),
-  ).toEqual(moods.map((m) => `/artwork/emotions/capybara/${m}.png`));
+  ).toEqual(moods.map((m) => `/artwork/themes/capybara-1-${m}.png`));
   await decode(page.locator(".emotion-grid img"));
   await page.getByRole("button", { name: "选择兔子", exact: true }).click();
   await page.getByLabel("伙伴名字").fill("雪球");
@@ -113,32 +113,21 @@ test("six capybara expressions use the provided poses and other animals keep the
     page.locator('.emotion-grid .pixel-pet[data-species="rabbit"]'),
   ).toHaveCount(6);
   await expect(
-    page.locator('.emotion-grid .pixel-pet[data-native-emotion="false"]'),
+    page.locator('.emotion-grid .pixel-pet[data-native-emotion="true"]'),
   ).toHaveCount(6);
-  expect(
-    await page
-      .locator(".emotion-grid .pet-source-image")
-      .evaluateAll((images) =>
-        images.every(
-          (i) => i.getAttribute("src") === "/artwork/pets/rabbit.png",
-        ),
-      ),
-  ).toBe(true);
-  await expect(
-    page.locator(".emotion-grid .pet-emotion-sleepy .emotion-effect"),
-  ).toHaveText("zZ");
-  await expect(
-    page.locator(".emotion-grid .pet-emotion-dirty .emotion-dust"),
-  ).toHaveCount(1);
+  expect(await page.locator(".emotion-grid .pet-source-image")
+    .evaluateAll(images => images.map(i=>i.getAttribute("src"))))
+    .toEqual(moods.map(m=>`/artwork/themes/rabbit-1-${m}.png`));
+  await decode(page.locator(".emotion-grid img"));
 });
 
-test("level changes choose the four growth sprites in the supplied order and live care selects a mood", async ({
+test("level changes choose the six growth sprites in the supplied order and live care selects a mood", async ({
   page,
 }) => {
   await page.goto("/");
   await expect(page.locator(".loading-state")).toHaveCount(0);
   const s = await (await page.request.get("/api/adventure/session")).json();
-  for (const [index, xp] of [0, 100, 250, 450, 700].entries()) {
+  for (const [index, xp] of [0, 100, 250, 450, 700, 1000].entries()) {
     fixture((db) =>
       db.prepare("UPDATE pets SET xp=? WHERE user_id=?").run(xp, s.id),
     );
@@ -148,28 +137,38 @@ test("level changes choose the four growth sprites in the supplied order and liv
       page.locator(".home-companion .pet-source-image"),
     ).toHaveAttribute(
       "src",
-      index === 0
-        ? "/artwork/pets/capybara.png"
-        : `/artwork/growth/capybara/level-${index + 1}.png`,
+      `/artwork/themes/capybara-${index + 1}-neutral.png`,
     );
+    await page.getByRole("button", {name:"宠物房间", exact:true}).click();
+    await expect(page.locator(".room-art")).toHaveAttribute("src", `/artwork/themes/room-${index+1}.jpg`);
+    await expect(page.locator(".room-pet")).toHaveAttribute("data-level",String(index+1));
   }
   await page.getByRole("button", { name: "学习进度", exact: true }).click();
-  expect(
-    await page
-      .locator(".growth-grid img")
-      .evaluateAll((images) => images.map((i) => i.getAttribute("src"))),
-  ).toEqual([
-    "/artwork/pets/capybara.png",
-    ...Array.from(
-      { length: 4 },
-      (_, i) => `/artwork/growth/capybara/level-${i + 2}.png`,
-    ),
-  ]);
+  expect(await page.locator(".growth-grid img")
+    .evaluateAll(images=>images.map(i=>i.getAttribute("src"))))
+    .toEqual(Array.from({length:6},(_,i)=>`/artwork/themes/capybara-${i+1}-neutral.png`));
   fixture((db) =>
     db.prepare("UPDATE pets SET hunger=10 WHERE user_id=?").run(s.id),
   );
   await page.reload();
   await expect(
     page.locator(".home-companion .pet-source-image"),
-  ).toHaveAttribute("src", "/artwork/emotions/capybara/hungry.png");
+  ).toHaveAttribute("src", "/artwork/themes/capybara-6-hungry.png");
+});
+
+test("room gallery displays all 30 forms and 180 expressions",async({page})=>{
+  await page.goto("/rooms");
+  const seen = new Set<string>();
+  for(const animal of await page.locator(".theme-animals button").all()){
+    await animal.click();
+    for(const level of await page.locator(".growth-grid button").all()){
+      await level.click();
+      const images=page.locator(".room-pet img,.emotion-grid img");
+      await images.evaluateAll(nodes=>Promise.all(nodes.map(n=>(n as HTMLImageElement).decode())));
+      for(const path of await images.evaluateAll(nodes=>nodes.map(n=>(n as HTMLImageElement).src))) seen.add(path);
+    }
+  }
+  expect(seen.size).toBe(210);
+  await page.setViewportSize({width:390,height:844});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
