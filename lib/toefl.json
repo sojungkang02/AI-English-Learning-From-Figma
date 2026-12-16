@@ -1,0 +1,630 @@
+[
+  {
+    "target": "experiment",
+    "ipa": "/ɪkˈsperɪmənt/",
+    "vocab": [
+      [
+        "experiment",
+        "n. 实验"
+      ],
+      [
+        "self-awareness",
+        "n. 自我意识"
+      ],
+      [
+        "recognize",
+        "v. 认出、识别"
+      ],
+      [
+        "reflection",
+        "n. 倒影、映像"
+      ],
+      [
+        "remove",
+        "v. 去除、移开"
+      ],
+      [
+        "scrape",
+        "v. 刮、擦"
+      ],
+      [
+        "consciousness",
+        "n. 意识、知觉"
+      ],
+      [
+        "intelligent",
+        "adj. 聪明的"
+      ],
+      [
+        "relatives",
+        "n. 近缘物种、亲属"
+      ],
+      [
+        "milestone",
+        "n. 里程碑"
+      ]
+    ],
+    "questions": [
+      {
+        "prompt": "这里的 experiment 是什么意思？",
+        "choices": [
+          "倒影、映像",
+          "实验",
+          "自我意识"
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "The researcher sets up an ______ to study the capybara.",
+        "choices": [
+          "experiment",
+          "reflection",
+          "milestone"
+        ],
+        "correct": 0
+      },
+      {
+        "prompt": "想表达「开展一项实验」，该选哪组搭配？",
+        "choices": [
+          "recognize an experiment",
+          "scrape an experiment",
+          "conduct an experiment"
+        ],
+        "correct": 2
+      }
+    ],
+    "context": "This experiment studies self-awareness.",
+    "hint": "研究者想看看水豚能否认出镜中的自己。",
+    "write": "写一句话，说说你做过或想做的实验。",
+    "example": "We conducted an experiment to see how plants grow in different light."
+  },
+  {
+    "target": "fossil",
+    "ipa": "/ˈfɑːsəl/",
+    "vocab": [
+      [
+        "demise",
+        "n. 灭亡、终结"
+      ],
+      [
+        "paleontologists",
+        "n. 古生物学家（复数）"
+      ],
+      [
+        "fossil",
+        "n. 化石"
+      ],
+      [
+        "sediments",
+        "n. 沉积物"
+      ],
+      [
+        "climatic",
+        "adj. 气候的"
+      ],
+      [
+        "hypothesis",
+        "n. 假说"
+      ],
+      [
+        "meteorites",
+        "n. 陨石（复数）"
+      ],
+      [
+        "frigid",
+        "adj. 严寒的"
+      ],
+      [
+        "tolerate",
+        "v. 忍受、耐受"
+      ],
+      [
+        "extinct",
+        "adj. 灭绝的"
+      ]
+    ],
+    "questions": [
+      {
+        "prompt": "这里的 fossil 是什么意思？",
+        "choices": [
+          "化石",
+          "沉积物",
+          "陨石"
+        ],
+        "correct": 0
+      },
+      {
+        "prompt": "At the dig site, the team discovered a ______ in the rock.",
+        "choices": [
+          "climatic",
+          "frigid",
+          "fossil"
+        ],
+        "correct": 2
+      },
+      {
+        "prompt": "想表达「一块恐龙化石」，该选哪组搭配？",
+        "choices": [
+          "a frigid fossil",
+          "a dinosaur fossil",
+          "a fossil hypothesis"
+        ],
+        "correct": 1
+      }
+    ],
+    "context": "Paleontologists study a fossil to learn about the dinosaurs.",
+    "hint": "古生物学家用放大镜观察从岩层中取出的遗存。",
+    "write": "写一句话，说说在哪里发现了化石，或者它能告诉我们什么。",
+    "example": "The fossil helped scientists learn what the dinosaur ate."
+  },
+  {
+    "target": "irrigation",
+    "ipa": "/ˌɪrɪˈɡeɪʃən/",
+    "vocab": [
+      [
+        "metropolis",
+        "n. 大都市"
+      ],
+      [
+        "irrigation",
+        "n. 灌溉"
+      ],
+      [
+        "commodity",
+        "n. 商品、交易物品"
+      ],
+      [
+        "shrine",
+        "n. 神龛、圣地"
+      ],
+      [
+        "immigrants",
+        "n. 移民（复数）"
+      ],
+      [
+        "ingenuity",
+        "n. 聪明才智、独创性"
+      ],
+      [
+        "archaeological",
+        "adj. 考古学的"
+      ],
+      [
+        "prosperous",
+        "adj. 富裕的、繁荣的"
+      ],
+      [
+        "thriving",
+        "adj. 兴盛的、蓬勃发展的"
+      ],
+      [
+        "eruption",
+        "n. （火山）喷发"
+      ]
+    ],
+    "questions": [
+      {
+        "prompt": "这里的 irrigation 是什么意思？",
+        "choices": [
+          "贸易",
+          "迁徙",
+          "灌溉"
+        ],
+        "correct": 2
+      },
+      {
+        "prompt": "The farmers relied on ______ to bring water to their crops.",
+        "choices": [
+          "irrigation",
+          "ingenuity",
+          "eruption"
+        ],
+        "correct": 0
+      },
+      {
+        "prompt": "想表达「一个灌溉系统」，该选哪组搭配？",
+        "choices": [
+          "an irrigation shrine",
+          "an irrigation system",
+          "an irrigation commodity"
+        ],
+        "correct": 1
+      }
+    ],
+    "context": "The city built an irrigation system that brought water to the fields.",
+    "hint": "特奥蒂瓦坎人修建水渠，把水引进田地。",
+    "write": "写一句话，说说灌溉怎样帮助农作物生长。",
+    "example": "An irrigation system helped farmers grow crops during the dry season."
+  },
+  {
+    "target": "sediment",
+    "ipa": "/ˈsedɪmənt/",
+    "vocab": [
+      [
+        "geologists",
+        "n. 地质学家（复数）"
+      ],
+      [
+        "investigate",
+        "v. 调查、探究"
+      ],
+      [
+        "drilling",
+        "n. 钻探"
+      ],
+      [
+        "sediment",
+        "n. 沉积物"
+      ],
+      [
+        "invertebrate",
+        "n. 无脊椎动物"
+      ],
+      [
+        "migrate",
+        "v. 迁移、迁徙"
+      ],
+      [
+        "evaporate",
+        "v. 蒸发"
+      ],
+      [
+        "crystalline",
+        "adj. 结晶的"
+      ],
+      [
+        "salinity",
+        "n. 盐度"
+      ],
+      [
+        "deluge",
+        "n. 洪流、大洪水"
+      ]
+    ],
+    "questions": [
+      {
+        "prompt": "这里的 sediment 是什么意思？",
+        "choices": [
+          "盐度",
+          "沉积物",
+          "洪流"
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "Drilling brought up ______ from the bottom of the sea.",
+        "choices": [
+          "sediment",
+          "salinity",
+          "crystalline"
+        ],
+        "correct": 0
+      },
+      {
+        "prompt": "想表达「海底沉积物」，该选哪组搭配？",
+        "choices": [
+          "crystalline sediment",
+          "a sediment deluge",
+          "seafloor sediment"
+        ],
+        "correct": 2
+      }
+    ],
+    "context": "We use drilling to bring up sediment from the seafloor.",
+    "hint": "地质学家用钻探设备取出了海底岩芯。",
+    "write": "写一句话，说说沉积物能帮助研究人员了解什么。",
+    "example": "The sediment from the seafloor contained clues about the ancient climate."
+  },
+  {
+    "target": "pollen",
+    "ipa": "/ˈpɑːlən/",
+    "vocab": [
+      [
+        "nectar",
+        "花蜜"
+      ],
+      [
+        "carry",
+        "携带、传播"
+      ],
+      [
+        "pollen",
+        "花粉"
+      ],
+      [
+        "sticks to",
+        "黏在……上"
+      ],
+      [
+        "fertilize",
+        "使受精"
+      ],
+      [
+        "fertilization",
+        "受精"
+      ],
+      [
+        "seed",
+        "种子"
+      ],
+      [
+        "germinate",
+        "发芽"
+      ],
+      [
+        "pollination",
+        "传粉"
+      ],
+      [
+        "survive",
+        "存活"
+      ]
+    ],
+    "questions": [
+      {
+        "prompt": "漫画里的 pollen 指什么？",
+        "choices": [
+          "花蜜",
+          "花粉",
+          "种子"
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "The bee carries ______ from flower to flower during pollination.",
+        "choices": [
+          "pollen",
+          "petals",
+          "leaves"
+        ],
+        "correct": 0
+      },
+      {
+        "prompt": "想表达「携带花粉」，该怎么说？",
+        "choices": [
+          "grow pollen",
+          "make pollen",
+          "carry pollen"
+        ],
+        "correct": 2
+      }
+    ],
+    "context": "Bees carry pollen from one flower to another.",
+    "hint": "蜜蜂飞过两朵花，身上沾着细小的黄色颗粒。",
+    "write": "用 pollen 写一句话，描述蜜蜂如何帮助花朵。",
+    "example": "Bees carry pollen between flowers, helping plants produce seeds."
+  },
+  {
+    "target": "solar eclipse",
+    "ipa": "/ˈsoʊlər ɪˈklɪps/",
+    "vocab": [
+      [
+        "solar eclipse",
+        "日食"
+      ],
+      [
+        "Moon",
+        "月球"
+      ],
+      [
+        "blocks",
+        "遮挡"
+      ],
+      [
+        "Sun",
+        "太阳"
+      ],
+      [
+        "lunar eclipse",
+        "月食"
+      ],
+      [
+        "occurs",
+        "发生"
+      ],
+      [
+        "Earth",
+        "地球"
+      ],
+      [
+        "universe",
+        "宇宙"
+      ],
+      [
+        "exploring",
+        "探索"
+      ]
+    ],
+    "questions": [
+      {
+        "prompt": "这里的 solar eclipse 是什么意思？",
+        "choices": [
+          "流星",
+          "月食",
+          "日食"
+        ],
+        "correct": 2
+      },
+      {
+        "prompt": "When the Moon passes in front of the Sun, we may see a ______.",
+        "choices": [
+          "lunar eclipse",
+          "solar eclipse",
+          "full moon"
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "想表达「观测一场日食」，哪个搭配自然？",
+        "choices": [
+          "observe a solar eclipse",
+          "grow a solar eclipse",
+          "carry a solar eclipse"
+        ],
+        "correct": 0
+      }
+    ],
+    "context": "A solar eclipse happens when the Moon blocks the Sun.",
+    "hint": "漫画里，月球从太阳前经过，挡住了太阳的一部分或全部光线。",
+    "write": "用 solar eclipse 写一句话，描述它何时发生。",
+    "example": "A solar eclipse occurs when the Moon passes between Earth and the Sun."
+  },
+  {
+    "target": "cuneiform",
+    "ipa": "/ˈkjuːnɪfɔːrm/",
+    "vocab": [
+      [
+        "cuneiform",
+        "楔形文字"
+      ],
+      [
+        "Mesopotamia",
+        "美索不达米亚"
+      ],
+      [
+        "writing",
+        "文字、书写"
+      ],
+      [
+        "laws",
+        "法律（复数）"
+      ],
+      [
+        "math",
+        "数学"
+      ],
+      [
+        "irrigation systems",
+        "灌溉系统"
+      ],
+      [
+        "crops",
+        "农作物"
+      ],
+      [
+        "trade",
+        "贸易"
+      ],
+      [
+        "cultures",
+        "文化（复数）"
+      ],
+      [
+        "civilization",
+        "文明"
+      ]
+    ],
+    "questions": [
+      {
+        "prompt": "泥板上的 cuneiform 指什么？",
+        "choices": [
+          "灌溉系统",
+          "楔形文字",
+          "交换货物"
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "The ancient tablet is covered with signs written in ______.",
+        "choices": [
+          "trade",
+          "irrigation",
+          "cuneiform"
+        ],
+        "correct": 2
+      },
+      {
+        "prompt": "想表达「一块楔形文字泥板」，应该怎么说？",
+        "choices": [
+          "a cuneiform tablet",
+          "a cuneiform river",
+          "a cuneiform field"
+        ],
+        "correct": 0
+      }
+    ],
+    "context": "This is a cuneiform tablet!",
+    "hint": "水豚手里拿的是古人用来记录信息的泥板。",
+    "write": "用 cuneiform 写一句话，描述古人是怎样记录信息的。",
+    "example": "Ancient scribes used cuneiform to record trade on clay tablets."
+  },
+  {
+    "target": "migrate",
+    "ipa": "/ˈmaɪɡreɪt/",
+    "vocab": [
+      [
+        "migrate",
+        "迁徙"
+      ],
+      [
+        "warmer",
+        "更温暖的"
+      ],
+      [
+        "winter",
+        "冬季"
+      ],
+      [
+        "migration",
+        "迁徙"
+      ],
+      [
+        "food",
+        "食物"
+      ],
+      [
+        "wetlands",
+        "湿地"
+      ],
+      [
+        "resting places",
+        "休息地、中途停歇地"
+      ],
+      [
+        "connects",
+        "连接"
+      ],
+      [
+        "regions",
+        "地区（复数）"
+      ],
+      [
+        "protect",
+        "保护"
+      ]
+    ],
+    "questions": [
+      {
+        "prompt": "漫画里的 migrate 表示什么？",
+        "choices": [
+          "迁徙",
+          "停歇",
+          "觅食"
+        ],
+        "correct": 0
+      },
+      {
+        "prompt": "Every winter, many birds ______ to warmer areas.",
+        "choices": [
+          "protect",
+          "connect",
+          "migrate"
+        ],
+        "correct": 2
+      },
+      {
+        "prompt": "想表达「向南迁徙」，该选哪一组？",
+        "choices": [
+          "migrate warmer",
+          "migrate south",
+          "migrate wetland"
+        ],
+        "correct": 1
+      }
+    ],
+    "context": "Why do birds migrate?",
+    "hint": "这些鸟在季节改变时飞去另一个地方，而不是只做一次短途飞行。",
+    "write": "用 migrate 写一句话，描述候鸟的出发时间、去向或原因。",
+    "example": "Many birds migrate south in autumn to find warmer places and food."
+  }
+]

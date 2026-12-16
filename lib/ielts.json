@@ -1,0 +1,550 @@
+[
+  {
+    "target": "artifact",
+    "ipa": "/ˈɑːtɪfækt/",
+    "vocab": [
+      [
+        "artifact",
+        "人工制品、文物"
+      ],
+      [
+        "wear marks",
+        "磨损痕迹"
+      ],
+      [
+        "excavation",
+        "（考古）发掘"
+      ],
+      [
+        "residue",
+        "残留物"
+      ],
+      [
+        "infer",
+        "推断"
+      ],
+      [
+        "domestic life",
+        "家庭生活"
+      ]
+    ],
+    "context": "This artifact was found in the remains of an ancient house.",
+    "hint": "小猫在遗址博物馆看到一只从古屋遗迹中挖出的陶碗。",
+    "questions": [
+      {
+        "prompt": "漫画里的 artifact 指什么？",
+        "choices": [
+          "古代房屋",
+          "人工制品、文物",
+          "一张考古图"
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "The museum displayed an ancient ______, a clay bowl from the excavation.",
+        "choices": [
+          "artifact",
+          "excavation",
+          "hearth"
+        ],
+        "correct": 0
+      },
+      {
+        "prompt": "想表达「发掘出一件文物」，哪个搭配自然？",
+        "choices": [
+          "wear an artifact",
+          "serve an artifact",
+          "unearth an artifact"
+        ],
+        "correct": 2
+      }
+    ],
+    "write": "用 artifact 写一句话，介绍一件博物馆里的物品。",
+    "example": "The most interesting artifact in the museum was a clay bowl."
+  },
+  {
+    "target": "prerequisite",
+    "ipa": "/ˌpriːˈrekwəzɪt/",
+    "vocab": [
+      [
+        "prerequisite",
+        "先决条件"
+      ],
+      [
+        "eligible",
+        "有资格的"
+      ],
+      [
+        "criteria",
+        "标准（复数）"
+      ],
+      [
+        "access",
+        "获取或参与的机会"
+      ]
+    ],
+    "context": "A teacher’s recommendation was once a prerequisite for applying.",
+    "hint": "以前学生得先拿到老师的推荐，才能申请进阶班。",
+    "questions": [
+      {
+        "prompt": "漫画里的 prerequisite 是什么意思？",
+        "choices": [
+          "先决条件",
+          "考试成绩",
+          "课程费用"
+        ],
+        "correct": 0
+      },
+      {
+        "prompt": "Under the old policy, a teacher’s recommendation was a ______ for applying.",
+        "choices": [
+          "discount",
+          "prerequisite",
+          "reward"
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "想表达「入学的先决条件」，哪组搭配合适？",
+        "choices": [
+          "a prerequisite at admission",
+          "a prerequisite into admission",
+          "a prerequisite for admission"
+        ],
+        "correct": 2
+      }
+    ],
+    "write": "用 prerequisite 写一句话，说明某门课的报名条件。",
+    "example": "Completing the introductory course is a prerequisite for joining the advanced class."
+  },
+  {
+    "target": "foraging habitat",
+    "ipa": "/ˈfɒrɪdʒɪŋ ˈhæbɪtæt/",
+    "vocab": [
+      [
+        "foraging habitat",
+        "觅食栖息地"
+      ],
+      [
+        "divert",
+        "使改道、分流"
+      ],
+      [
+        "relocated",
+        "迁移到别处"
+      ],
+      [
+        "monitor",
+        "监测"
+      ],
+      [
+        "evidence",
+        "证据"
+      ]
+    ],
+    "context": "The birds have lost part of their foraging habitat.",
+    "hint": "水位下落后，原来供鸟儿找食物的一部分水域消失了。",
+    "questions": [
+      {
+        "prompt": "漫画里的 foraging habitat 指什么？",
+        "choices": [
+          "观鸟路线",
+          "觅食栖息地",
+          "观测水位的仪器"
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "The wetland is an important ______ where birds find insects and seeds.",
+        "choices": [
+          "drainage ditch",
+          "water gauge",
+          "foraging habitat"
+        ],
+        "correct": 2
+      },
+      {
+        "prompt": "想表达「保护觅食栖息地」，该选哪个搭配？",
+        "choices": [
+          "protect foraging habitat",
+          "measure foraging habitat",
+          "divert foraging habitat"
+        ],
+        "correct": 0
+      }
+    ],
+    "write": "用 foraging habitat 写一句话，说明为什么要保护湿地。",
+    "example": "Protecting wetlands preserves foraging habitat for many bird species."
+  },
+  {
+    "target": "hypothesis",
+    "ipa": "/haɪˈpɒθəsɪs/",
+    "vocab": [
+      [
+        "recurring signal",
+        "反复出现的信号"
+      ],
+      [
+        "hypothesis",
+        "假设、假说"
+      ],
+      [
+        "electromagnetic interference",
+        "电磁干扰"
+      ],
+      [
+        "constant",
+        "保持不变的"
+      ],
+      [
+        "replicate",
+        "重复验证、复现"
+      ],
+      [
+        "supports",
+        "支持、印证"
+      ]
+    ],
+    "context": "Our hypothesis is that the fan causes electromagnetic interference.",
+    "hint": "小狗猜想风扇可能造成了干扰，于是动手验证。",
+    "questions": [
+      {
+        "prompt": "漫画里的 hypothesis 表示什么？",
+        "choices": [
+          "已证实的结果",
+          "一种等待检验的假设",
+          "一台观测仪器"
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "We switched the fan off to test our ______ about the source of the signal.",
+        "choices": [
+          "receiver",
+          "interference",
+          "hypothesis"
+        ],
+        "correct": 2
+      },
+      {
+        "prompt": "想表达「检验一个假设」，哪组搭配合适？",
+        "choices": [
+          "test a hypothesis",
+          "switch off a hypothesis",
+          "detect a hypothesis"
+        ],
+        "correct": 0
+      }
+    ],
+    "write": "用 hypothesis 写一句话，描述一个你想用实验检验的猜想。",
+    "example": "Our hypothesis was that the fan caused interference, so we tested it twice."
+  },
+  {
+    "target": "fare",
+    "ipa": "/feə/",
+    "vocab": [
+      [
+        "origin",
+        "出发地"
+      ],
+      [
+        "destination",
+        "目的地"
+      ],
+      [
+        "validity",
+        "有效性、有效期"
+      ],
+      [
+        "day-return",
+        "当日往返（票）"
+      ],
+      [
+        "calendar month",
+        "自然月"
+      ],
+      [
+        "weekday",
+        "工作日"
+      ],
+      [
+        "save",
+        "节省"
+      ],
+      [
+        "fare",
+        "车费、票价"
+      ],
+      [
+        "accompany",
+        "陪同"
+      ],
+      [
+        "discount",
+        "折扣"
+      ]
+    ],
+    "context": "The card gives you a lower fare.",
+    "hint": "小羊比较不同车票的花费，发现使用这张卡能少付一些。",
+    "questions": [
+      {
+        "prompt": "漫画中的 lower fare 指什么？",
+        "choices": [
+          "更短的路线",
+          "更早的一班车",
+          "更低的票价"
+        ],
+        "correct": 2
+      },
+      {
+        "prompt": "The railcard reduced the ______ from £12 to £8.",
+        "choices": [
+          "fare",
+          "destination",
+          "origin"
+        ],
+        "correct": 0
+      },
+      {
+        "prompt": "想表达「支付火车票价」，哪组搭配合适？",
+        "choices": [
+          "check in the train fare",
+          "pay the train fare",
+          "travel the train fare"
+        ],
+        "correct": 1
+      }
+    ],
+    "write": "用 fare 写一句话，比较两种出行方式的票价。",
+    "example": "The bus fare is lower than the train fare on this route."
+  },
+  {
+    "target": "season ticket",
+    "ipa": "/ˈsiːzən ˈtɪkɪt/",
+    "vocab": [
+      [
+        "season ticket",
+        "定期票、通勤通票"
+      ],
+      [
+        "unlimited travel",
+        "不限次数乘坐"
+      ],
+      [
+        "standard",
+        "标准的、普通的"
+      ],
+      [
+        "7-day",
+        "七天有效的"
+      ],
+      [
+        "monthly",
+        "按月的、每月的"
+      ],
+      [
+        "combined rail-and-bus",
+        "火车与公交联用的"
+      ],
+      [
+        "break journey",
+        "中途停留后继续行程"
+      ],
+      [
+        "Annual Card",
+        "年卡"
+      ],
+      [
+        "bank holidays",
+        "公共假日（英国用语）"
+      ],
+      [
+        "photocard",
+        "带照片的卡证"
+      ]
+    ],
+    "context": "I travel often between stations. I need a season ticket for unlimited travel.",
+    "hint": "小羊经常在两站之间乘车，想买一张在一定期限内可以反复使用的票。",
+    "questions": [
+      {
+        "prompt": "漫画里的 season ticket 是哪种票？",
+        "choices": [
+          "指定日期的一次往返票",
+          "有效期内可反复使用的定期 票",
+          "乘车时出示的照片卡"
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "I commute by train every day, so I bought a ______ valid for a month.",
+        "choices": [
+          "photocard",
+          "day-return ticket",
+          "season ticket"
+        ],
+        "correct": 2
+      },
+      {
+        "prompt": "想表达「续订定期票」，哪组搭配合适？",
+        "choices": [
+          "renew a season ticket",
+          "travel a season ticket",
+          "ride a season ticket"
+        ],
+        "correct": 0
+      }
+    ],
+    "write": "用 season ticket 写一句话，说明你会在什么情况下买定期票。",
+    "example": "I would buy a season ticket if I took the same train to university every day."
+  },
+  {
+    "target": "fluctuation",
+    "ipa": "/ˌflʌktʃuˈeɪʃən/",
+    "vocab": [
+      [
+        "flowing gas",
+        "流动的气体"
+      ],
+      [
+        "spontaneously",
+        "自发地"
+      ],
+      [
+        "fluctuation",
+        "波动"
+      ],
+      [
+        "chaos theory",
+        "混沌理论"
+      ],
+      [
+        "speck of dust",
+        "一粒尘埃"
+      ],
+      [
+        "synchronized traffic",
+        "同步行驶的车流"
+      ],
+      [
+        "central computers",
+        "中央计算机"
+      ],
+      [
+        "skeptical",
+        "持怀疑态度的"
+      ],
+      [
+        "driver psychology",
+        "驾驶员心理"
+      ],
+      [
+        "shock waves",
+        "冲击波、交通波"
+      ]
+    ],
+    "context": "A tiny fluctuation can cause a breakdown — like chaos theory.",
+    "hint": "一辆车稍微减速，后面的车陆续刹车，车速随之起伏。",
+    "questions": [
+      {
+        "prompt": "这里的 fluctuation 表示什么？",
+        "choices": [
+          "车速的小幅波动",
+          "交通信号灯",
+          "固定的车距"
+        ],
+        "correct": 0
+      },
+      {
+        "prompt": "A small ______ in vehicle speed can spread to the cars behind.",
+        "choices": [
+          "driver",
+          "fluctuation",
+          "computer"
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "想表达「车速波动」，哪组搭配最自然？",
+        "choices": [
+          "fluctuations of a driver",
+          "fluctuations along a signal",
+          "fluctuations in speed"
+        ],
+        "correct": 2
+      }
+    ],
+    "write": "用 fluctuation 写一句话，描述道路上车速的变化。",
+    "example": "A sudden fluctuation in speed caused several cars to brake."
+  },
+  {
+    "target": "Nobel Prizes",
+    "ipa": "/nəʊˈbel ˈpraɪzɪz/",
+    "vocab": [
+      [
+        "Poland",
+        "波兰"
+      ],
+      [
+        "Sorbonne",
+        "索邦大学"
+      ],
+      [
+        "radioactivity",
+        "放射性"
+      ],
+      [
+        "Nobel Prizes",
+        "诺贝尔奖"
+      ],
+      [
+        "first woman",
+        "第一位女性"
+      ],
+      [
+        "Little Curies",
+        "小居里们（移动 X 光车）"
+      ],
+      [
+        "leukaemia",
+        "白血病"
+      ],
+      [
+        "radium",
+        "镭"
+      ]
+    ],
+    "context": "Two Nobel Prizes — she was the first woman.",
+    "hint": "漫画里的两枚奖章分别对应居里夫人获得的物理学奖和化学奖。",
+    "questions": [
+      {
+        "prompt": "漫画里的 Nobel Prizes 是什么？",
+        "choices": [
+          "法国大学的奖学金",
+          "诺贝尔奖",
+          "一项科学实验"
+        ],
+        "correct": 1
+      },
+      {
+        "prompt": "Marie Curie won two ______, one in Physics and one in Chemistry.",
+        "choices": [
+          "Nobel Prizes",
+          "radioactivity",
+          "Little Curies"
+        ],
+        "correct": 0
+      },
+      {
+        "prompt": "想表达「获得诺贝尔奖」，哪组搭配自然？",
+        "choices": [
+          "observe a Nobel Prize",
+          "build a Nobel Prize",
+          "win a Nobel Prize"
+        ],
+        "correct": 2
+      }
+    ],
+    "write": "用 Nobel Prizes 写一句话，介绍居里夫人的一项成就。",
+    "example": "Marie Curie won two Nobel Prizes in different scientific fields."
+  }
+]

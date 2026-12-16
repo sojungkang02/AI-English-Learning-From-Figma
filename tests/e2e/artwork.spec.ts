@@ -30,6 +30,9 @@ test("original Figma artwork is used in home, topic cards, style examples, pets,
       .locator(".story-card>img")
       .evaluateAll((images) => images.map((i) => i.getAttribute("src"))),
   ).toEqual([
+    "/artwork/lessons/0.jpg",
+    "/artwork/lessons/1.jpg",
+    "/artwork/lessons/2.jpg",
     "/artwork/covers/wetland.png",
     "/artwork/covers/space.png",
     "/artwork/covers/history.png",
@@ -131,7 +134,7 @@ test("level changes choose the six growth sprites in the supplied order and live
     fixture((db) =>
       db.prepare("UPDATE pets SET xp=? WHERE user_id=?").run(xp, s.id),
     );
-    await page.reload();
+    await page.goto("/");
     await expect(page.locator(".loading-state")).toHaveCount(0);
     await expect(
       page.locator(".home-companion .pet-source-image"),
@@ -150,7 +153,7 @@ test("level changes choose the six growth sprites in the supplied order and live
   fixture((db) =>
     db.prepare("UPDATE pets SET hunger=10 WHERE user_id=?").run(s.id),
   );
-  await page.reload();
+  await page.goto("/");
   await expect(
     page.locator(".home-companion .pet-source-image"),
   ).toHaveAttribute("src", "/artwork/themes/capybara-6-hungry.png");

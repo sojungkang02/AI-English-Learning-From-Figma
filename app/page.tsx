@@ -1,5 +1,7 @@
 "use client";
 import {themes,levelThresholds} from "@/lib/themes";
+import {Checkin} from "./components/Checkin";
+import Creator, {type Settings as Creation} from "./components/Creator";
 import TopicShelf from "./components/TopicShelf";
 
 import { useEffect, useRef, useState } from "react";
@@ -32,6 +34,8 @@ import type { Comic, Knowledge } from "@/lib/generation";
 type View =
   | "home"
   | "topics"
+  | "checkin"
+  | "create"
   | "reader"
   | "practice"
   | "result"
@@ -133,16 +137,7 @@ const friends = [
     itemName: "小雏菊头饰",
   },
 ];
-const navigation = [
-  { id: "home", name: "今日探索", icon: House },
-  { id: "topics", name: "主题学习", icon: BookOpen },
-  { id: "review", name: "单词复习", icon: Grid2X2 },
-  { id: "room", name: "宠物房间", icon: Heart },
-  { id: "surprises", name: "惊喜盲盒", icon: Gift },
-  { id: "shop", name: "积分商店", icon: ShoppingBag },
-  { id: "report", name: "学习进度", icon: Puzzle },
-  { id: "companions", name: "我的伙伴", icon: Leaf },
-];
+import {navigation, AppFrame} from "./components/AppFrame";
 const scenes = [
   {
     id: "wetland",
@@ -343,9 +338,16 @@ export default function Page() {
   }
   useEffect(() => {
     mounted.current = true;
-    if (window.location.hash === "#topics") setView("topics");
+    const openHash = () => {
+      const id = window.location.hash.slice(1);
+      if(id === "create") { setView("create"); window.scrollTo(0,0); }
+      else if(navigation.some(n=>n.id===id)||id==="help"||id==="settings") navigate(id as View);
+    };
+    if(location.hash) openHash();
+    window.addEventListener("hashchange",openHash);
     refresh().catch((e) => setError(e.message));
     return () => {
+      window.removeEventListener("hashchange",openHash);
       mounted.current = false;
     };
   }, []);
@@ -369,6 +371,7 @@ export default function Page() {
     }
   }
   async function navigate(next: View) {
+    if(location.hash!==("#"+next)) history.replaceState(history.state,"",location.pathname+(next==="home"?"":"#"+next));
     setView(next);
     setMobile(false);
     setError("");
@@ -391,13 +394,15 @@ export default function Page() {
         setBoxes(await api("surprises"));
       });
   }
-  async function generate() {
+  async function generate(custom?:Creation) {
     await task(async () => {
       const result = await api("adventure/create", {
         storyId: story,
         exam,
         idea,
+        ...custom,
       });
+      history.replaceState(history.state,"",location.pathname);
       setComic(result.comic);
       setLesson(null);
       setAnswer("");
@@ -535,7 +540,7 @@ export default function Page() {
       });
   }
   const active =
-    view === "reader" || view === "practice" || view === "result"
+    view === "create" || view === "reader" || view === "practice" || view === "result"
       ? "topics"
       : view;
   const due = recall?.due?.[0];
@@ -615,87 +620,9 @@ export default function Page() {
     </section>
   );
   return (
-    <div className="comiclingo-app">
-      <a className="skip-link" href="#main-content">
-        跳到内容
-      </a>
-      {mobile && (
-        <button
-          className="sidebar-scrim"
-          aria-label="关闭导航"
-          onClick={() => setMobile(false)}
-        />
-      )}
-      <aside className={"sidebar " + (mobile ? "is-open" : "")}>
-        <button className="brand" onClick={() => navigate("home")}>
-          <BookOpen aria-hidden="true" />
-          <span>ComicLingo</span>
-        </button>
-        <p className="brand-caption">一格漫画，一点成长。</p>
-        <nav aria-label="主导航">
-          {navigation.map((n) => (
-            <button
-              key={n.id}
-              className={"nav-item " + (active === n.id ? "active" : "")}
-              aria-current={active === n.id ? "page" : undefined}
-              onClick={() => navigate(n.id as View)}
-            >
-              <n.icon size={19} aria-hidden="true" />
-              <span>{n.name}</span>
-            </button>
-          ))}
-        </nav>
-        <div className="sidebar-note">
-          <p className="pixel-type">LITTLE BY LITTLE</p>
-          <p>
-            不必一次学会所有。
-            <br />
-            今天，也和伙伴前进一点。
-          </p>
-          <span />
-        </div>
-        <button className="help-link" onClick={() => navigate("help")}>
-          <Heart size={17} />
-          帮助与陪伴指南
-        </button>
-      </aside>
-      <div className="workspace">
-        <header className="topbar">
-          <div className="breadcrumb">
-            <button
-              className="mobile-menu"
-              aria-label="打开导航"
-              onClick={() => setMobile(!mobile)}
-            >
-              <Menu />
-            </button>
-            <span className="mint-square" />
-            <span>
-              我的学习空间 /{" "}
-              {navigation.find((n) => n.id === active)?.name ||
-                ({ help: "帮助与陪伴指南", settings: "学习设置" } as any)[view]}
-            </span>
-          </div>
-          <div className="top-actions">
-            <button className="points" onClick={() => navigate("report")}>
-              <Puzzle size={21} fill="currentColor" />
-              <strong>{session?.balance ?? 0}</strong>
-              <span>学习积分</span>
-            </button>
-            <span className="top-divider" />
-            <button
-              className="user-button"
-              onClick={() => navigate("settings")}
-              aria-label="学习设置"
-            >
-              <span className="user-initial">
-                {session?.nickname?.[0] || "L"}
-              </span>
-              <span>{session?.nickname || "小林同学"}</span>
-            </button>
-          </div>
-        </header>
-        <main id="main-content" className="content" aria-busy={busy}>
+    <AppFrame active={active} view={view} session={session} mobile={mobile}
+      setMobile={setMobile} navigate={navigate} busy={busy}>
+          {busy && session?.attendance?.outfit>0 && (view==="create"||view==="topics") && <PixelPet species={pet?.species} level={session.attendance.outfit}/>}
           {error && (
             <div className="error-banner" role="alert">
               <span>{error}</span>
@@ -709,6 +636,7 @@ export default function Page() {
               <LoaderCircle className="spin" /> 正在打开你的小世界…
             </div>
           )}
+          {view==="checkin" && pet && session?.attendance && <Checkin pet={pet} data={session.attendance} busy={busy} act={action=>task(async()=>{await api("attendance",{action});await refresh()})}/>}
           {view === "home" && (
             <>
               <Heading
@@ -866,6 +794,7 @@ export default function Page() {
               )}
             </>
           )}
+          {view==="create" && <Creator exam={exam} busy={busy||!session} back={()=>navigate("topics")} submit={options=>{setExam(options.exam);generate(options)}}/>}
           {view === "topics" && (
             <>
               <Heading
@@ -928,7 +857,7 @@ export default function Page() {
                 <button
                   className="button primary"
                   disabled={busy || !session}
-                  onClick={generate}
+                  onClick={()=>generate()}
                 >
                   {busy ? <LoaderCircle className="spin" /> : <ArrowRight />}
                   {busy ? "正在创作故事…" : "开始这段冒险"}
@@ -1395,6 +1324,7 @@ export default function Page() {
                     className={"room-scene " + (pet.sleeping ? "sleeping" : "")}
                   >
                     <RoomArt level={pet.level} />
+                    {session.attendance?.shelf && <div className="books" aria-label="故事小书架">📚</div>}
                     <Badge>▪ {pet.name.toUpperCase()}’S ROOM · Lv.{pet.level}</Badge>
                     <div className="room-bubble">
                       “
@@ -2500,18 +2430,12 @@ export default function Page() {
               </section>
             </>
           )}
-          <footer>
-            <span className="pixel-type">COMICLINGO · GROW TOGETHER</span>
-            <span>只用学习积分，奖励每一点努力。</span>
-          </footer>
-        </main>
-      </div>
       {toast && (
         <div className="toast" role="status">
           <Check size={18} />
           {toast}
         </div>
       )}
-    </div>
+    </AppFrame>
   );
 }

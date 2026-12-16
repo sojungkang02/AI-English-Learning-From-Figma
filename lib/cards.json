@@ -1,0 +1,194 @@
+[
+  {
+    "category": "动物与认知",
+    "count": "约 10 分钟",
+    "title": "镜子测试",
+    "english": "The Mirror Test",
+    "question": "镜子里的伙伴，认识自己吗？",
+    "words": [
+      "experiment",
+      "self-awareness",
+      "recognize"
+    ]
+  },
+  {
+    "category": "古生物学",
+    "count": "约 10 分钟",
+    "title": "恐龙灭绝",
+    "english": "Extinction of the Dinosaurs",
+    "question": "从化石与岩层寻找线索，还原史前世界的变化。",
+    "words": [
+      "demise",
+      "paleontologists",
+      "fossil"
+    ]
+  },
+  {
+    "category": "考古与文明",
+    "count": "约 10 分钟",
+    "title": "特奥蒂瓦坎的崛起",
+    "english": "The Rise of Teotihuacan",
+    "question": "沿着古城大道，逛市集、看水渠，了解一座古城如何兴盛。",
+    "words": [
+      "metropolis",
+      "archaeological",
+      "irrigation"
+    ]
+  },
+  {
+    "category": "地质与海洋",
+    "count": "约 10 分钟",
+    "title": "地中海的地质历史",
+    "english": "The Geologic History of the Mediterranean",
+    "question": "从海底岩芯和盐结晶，读出地中海干涸与再注水的故事。",
+    "words": [
+      "geologists",
+      "investigate",
+      "sediment"
+    ]
+  },
+  {
+    "category": "植物与生态",
+    "count": "约 10 分钟",
+    "title": "传粉与受精",
+    "english": "Pollination and Fertilization",
+    "question": "跟着蜜蜂找花粉，看看一粒种子是怎样长出来的。",
+    "words": [
+      "nectar",
+      "pollen",
+      "fertilization"
+    ]
+  },
+  {
+    "category": "天文与科学",
+    "count": "约 10 分钟",
+    "title": "日食与月食",
+    "english": "Eclipses of the Sun and Moon",
+    "question": "月亮和地球的位置，怎样改变我们看到的天空？",
+    "words": [
+      "solar eclipse",
+      "lunar eclipse",
+      "universe"
+    ]
+  },
+  {
+    "category": "历史与文明",
+    "count": "约 10 分钟",
+    "title": "古代美索不达米亚",
+    "english": "Ancient Mesopotamia",
+    "question": "从泥板和水渠出发，探访两河流域的古城。",
+    "words": [
+      "cuneiform",
+      "irrigation systems",
+      "civilization"
+    ]
+  },
+  {
+    "category": "生物与动态",
+    "count": "约 10 分钟",
+    "title": "鸟类迁徙",
+    "english": "Bird Migration",
+    "question": "跟候鸟飞过湿地，看看它们为什么换地方过冬。",
+    "words": [
+      "migrate",
+      "wetlands",
+      "resting places"
+    ]
+  },
+  {
+    "category": "历史与考古",
+    "count": "6 个目标词",
+    "title": "古代文明",
+    "english": "What Can a Clay Bowl Tell Us?",
+    "question": "从一只古代陶碗的磨损痕迹，推测它曾被怎样使用。",
+    "words": [
+      "artifact",
+      "wear marks",
+      "excavation"
+    ]
+  },
+  {
+    "category": "教育与社会",
+    "count": "4 个目标词",
+    "title": "教育机会与公平",
+    "english": "Who Gets into the Advanced Class?",
+    "question": "谁能进入进阶班？看看资格要求如何影响教育机会。",
+    "words": [
+      "prerequisite",
+      "eligible",
+      "criteria"
+    ]
+  },
+  {
+    "category": "生态与环境",
+    "count": "5 个目标词",
+    "title": "生物多样性",
+    "english": "Where Did the Wetland Birds Go?",
+    "question": "湿地水流改变后，鸟类去了哪里觅食？",
+    "words": [
+      "foraging habitat",
+      "divert",
+      "monitor"
+    ]
+  },
+  {
+    "category": "天文与科学",
+    "count": "6 个目标词",
+    "title": "天文与观测",
+    "english": "A Signal from Space?",
+    "question": "天文台反复收到的信号来自哪里？",
+    "words": [
+      "recurring signal",
+      "hypothesis",
+      "replicate"
+    ]
+  },
+  {
+    "category": "旅行与出行",
+    "count": "10 个目标词",
+    "title": "赶火车",
+    "english": "The Race for the Train",
+    "question": "从出发地到目的地，看看旅客如何及时赶上火车。",
+    "words": [
+      "origin",
+      "destination",
+      "validity"
+    ]
+  },
+  {
+    "category": "旅行与出行",
+    "count": "10 个目标词",
+    "title": "铁路定期票",
+    "english": "Railway Season Ticket Story",
+    "question": "定期票如何让通勤者不限次乘车？",
+    "words": [
+      "season ticket",
+      "unlimited travel",
+      "standard"
+    ]
+  },
+  {
+    "category": "物理与交通",
+    "count": "10 个目标词",
+    "title": "交通流的物理学",
+    "english": "The Physics of Traffic Behavior",
+    "question": "车流像气体一样流动，堵车如何形成？",
+    "words": [
+      "flowing gas",
+      "spontaneously",
+      "fluctuation"
+    ]
+  },
+  {
+    "category": "人物与科学史",
+    "count": "8 个目标词",
+    "title": "玛丽·居里的科学生涯",
+    "english": "Marie Curie: A Life in Science",
+    "question": "从波兰到索邦，回顾居里夫人的科研之路。",
+    "words": [
+      "Poland",
+      "Sorbonne",
+      "radioactivity"
+    ]
+  }
+]

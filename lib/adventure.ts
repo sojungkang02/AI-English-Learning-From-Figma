@@ -17,6 +17,8 @@ db.exec(`
  CREATE TABLE IF NOT EXISTS adventure_lessons(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,comic_id TEXT NOT NULL,word_index INTEGER DEFAULT 0,stage TEXT NOT NULL DEFAULT 'cloze',revision INTEGER DEFAULT 0,completed INTEGER DEFAULT 0,last TEXT,created TEXT NOT NULL,earned INTEGER DEFAULT 0);
  CREATE TABLE IF NOT EXISTS recall_cards(user_id TEXT,knowledge_id TEXT,comic_id TEXT,exam TEXT,knowledge TEXT,due TEXT,interval_days REAL DEFAULT 1,revision INTEGER DEFAULT 0,PRIMARY KEY(user_id,knowledge_id));
  CREATE TABLE IF NOT EXISTS surprise_boxes(id TEXT PRIMARY KEY,user_id TEXT,request_id TEXT,item_id TEXT,rarity TEXT,cost INTEGER,created TEXT,UNIQUE(user_id,request_id));
+ CREATE TABLE IF NOT EXISTS daily_stamps(user_id TEXT,day TEXT,PRIMARY KEY(user_id,day));
+ CREATE TABLE IF NOT EXISTS stamp_rewards(user_id TEXT PRIMARY KEY,title INTEGER DEFAULT 0,shelf INTEGER DEFAULT 0,outfit INTEGER DEFAULT 0);
  CREATE TABLE IF NOT EXISTS study_activity(user_id TEXT,day TEXT,minutes REAL DEFAULT 0,PRIMARY KEY(user_id,day));
 `);
 
@@ -483,7 +485,7 @@ export const storyChoices = [
 ] as const;
 export async function createAdventure(
   user: string,
-  input: { storyId?: string; exam?: string; idea?: string },
+  input: { storyId?: string; exam?: string; idea?: string; rank?: string; count?: number; category?: string },
 ) {
   setup(user);
   const selected =
@@ -510,11 +512,15 @@ export async function createAdventure(
           } as Record<string, string>
         )[selected.id]
       : selected.idea;
+  const rank = ["初级","中级","中高级","高级"].indexOf(input.rank ?? "");
+  const wordLimit = input.count && [3,5,8].includes(input.count) ? input.count : undefined;
+  const category = ["环境","文化","教育","科学与技术"].includes(input.category??"") ? input.category : "";
   const comic = await generateComic({
-    difficulty: exam === "IELTS" ? "IELTS 5.5" : "TOEFL 80–100",
+    difficulty: ["A2","B1","B2","C1"][rank] ?? (exam === "IELTS" ? "IELTS 5.5" : "TOEFL 80–100"),
+    targetLimit: wordLimit,
     genre: selected.genre,
     style: "像素",
-    idea: (input.idea?.trim() || examIdea).slice(0, 1000),
+    idea: ((input.idea?.trim() || examIdea) + (category ? " "+category : "")).slice(0, 1000),
     cast: {
       pet: {
         species: p.species,
@@ -534,8 +540,15 @@ export async function createAdventure(
       ],
     },
   });
+  const targets = comic.knowledge.slice(0,wordLimit);
   const tagged = {
     ...comic,
+    ...(wordLimit ? {
+      knowledge: targets,
+      goals: comic.goals.slice(0,wordLimit),
+      questions: comic.questions.filter(q=>targets.some(t=>t.id===q.knowledgeId)),
+      panels: comic.panels.map(p=>({...p,targets:p.targets.filter(id=>targets.some(t=>t.id===id))})),
+    } : {}),
     adventureStory: selected.id,
     adventureCustom: !!input.idea?.trim(),
   };
@@ -835,6 +848,20 @@ export function progress(user: string) {
     pet: companion(user),
   };
 }
+export function attendance(user:string,action?:string){
+  const today=new Date(Date.now()+8*3600000).toISOString().slice(0,10);
+  if(action==="stamp")run("INSERT OR IGNORE INTO daily_stamps VALUES(?,?)",user,today);
+  const days=rows("SELECT day FROM daily_stamps WHERE user_id=?",user).map(r=>r.day);
+  if(action && action!=="stamp"){
+    run("INSERT OR IGNORE INTO stamp_rewards(user_id) VALUES(?)",user);
+    if(action==="title"&&days.length>=3)run("UPDATE stamp_rewards SET title=1-title WHERE user_id=?",user);
+    else if(action==="shelf"&&days.length>=45)run("UPDATE stamp_rewards SET shelf=1-shelf WHERE user_id=?",user);
+    else if(["outfit2","outfit3"].includes(action)&&days.length>=15)run("UPDATE stamp_rewards SET outfit=? WHERE user_id=? AND outfit=0",Number(action.slice(-1)),user);
+    else throw new Error("未达到打卡条件");
+  }
+  const rewards=row("SELECT * FROM stamp_rewards WHERE user_id=?",user);
+  return {today,days,title:!!rewards?.title,shelf:!!rewards?.shelf,outfit:rewards?.outfit||0};
+}
 export function adventureSession(user: string) {
   setup(user);
   const current = companion(user);
@@ -842,6 +869,7 @@ export function adventureSession(user: string) {
   const u = row("SELECT * FROM users WHERE id=?", user);
   return {
     id: user,
+    attendance:attendance(user),
     nickname: u.nickname,
     profile: JSON.parse(u.profile),
     pet: companion(user),

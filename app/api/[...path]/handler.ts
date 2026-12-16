@@ -1,5 +1,5 @@
 import {
-  adventureSession,
+  adventureSession, attendance,
   companionHint,
   adopt,
   careFor,
@@ -64,6 +64,7 @@ export async function handle(req: NextRequest) {
     let result: any;
     if (path === "adventure/session" && req.method === "GET")
       result = adventureSession(uid);
+    else if(path==="attendance" && req.method==="POST") result=attendance(uid,b.action);
     else if (path === "adventure/create" && req.method === "POST")
       result = await createAdventure(uid, b);
     else if (path === "adventure/hint" && req.method === "POST")

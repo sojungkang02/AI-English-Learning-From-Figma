@@ -9,7 +9,7 @@ export type Knowledge={id:string;word:string;meaning:string;ipa:string;example:s
 export type Panel={id:string;scene:string;dialogue:string;chinese:string;targets:string[];image?:string;cast?:StoryCast;artMode?:string;emotion?:PetEmotion;action?:PetAction;petState?:PetSceneState};
 export type Question={knowledgeId:string;stage:number;type:string;prompt:string;answer:string;options:string[]};
 export type Comic={id:string;title:string;characters:string[];panels:Panel[];knowledge:Knowledge[];questions:Question[];mode:string;goals:string[];moderated:boolean;difficulty:string;imageMode?:string;generationVersion?:string;topic?:string;idea?:string;imageFallbacks?:number;genre?:string;style?:string;cast?:StoryCast};
-export type GenerateInput={difficulty:string;genre:string;style:string;idea:string;lowCost?:boolean;cast?:StoryCast};
+export type GenerateInput={targetLimit?:number;difficulty:string;genre:string;style:string;idea:string;lowCost?:boolean;cast?:StoryCast};
 export type GenerationOptions={variation?:number;recentDialogues?:string[]};
 let sequence=randomInt(1000000);
 export function localModeration(text:string){const unsafe=/色情|裸照|自杀|自残|杀死|炸弹|毒品|仇恨|身份证|手机号|\b(?:rape|porn|suicide|kill|bomb)\b|\b\d{11}\b|[\w.+-]+@[\w.-]+\.[a-z]{2,}/i.test(text);return {safe:!unsafe,reason:unsafe?'minor-safety-or-privacy':'',rewritten:unsafe?'在学校开展保护环境的友好探索':text};}
@@ -19,7 +19,9 @@ export function createLocalStory(input:GenerateInput,variation:number){
  const level=resolveDifficulty(input.difficulty),topic=findTopic(input.idea,input.genre),arc=variation%topic.arcs.length;
  const allWords=[...new Map(topics.flatMap(t=>t.words).map(w=>[w.word,w])).values()];
  const explicit=allWords.filter(w=>new RegExp('\\b'+w.word+'\\b','i').test(input.idea));
- const selected=[...new Map([...explicit,...shuffled(topic.words,variation+1)].map(w=>[w.word,w])).values()].slice(0,Number(level.targets));
+ const related:Record<string,string>={wetland:"environment",observatory:"space",archaeology:"travel"};
+ const extra=input.targetLimit===8 ? topics.find(t=>t.id===related[topic.id])?.words ?? [] : [];
+ const selected=[...new Map([...explicit,...shuffled(topic.words,variation+1),...extra].map(w=>[w.word,w])).values()].slice(0,input.targetLimit ? Math.max(5,input.targetLimit) : Number(level.targets));
  const knowledge:Knowledge[]=selected.map((w,i)=>({id:'word-'+w.word,word:w.word,meaning:w.meaning,ipa:w.ipa,example:w.examples[(variation+i)%w.examples.length].replace(/Pip/g,input.cast?.additional[0]?.name||input.cast?.pet.name||'Pip'),context:'',collocations:[w.collocation]}));
  const panels:Panel[]=Array.from({length:6},(_,i)=>{
   const ks=knowledge.filter((_,j)=>j%6===i);const speaker=input.cast?(i%2===1&&input.cast.additional.length?input.cast.additional[(i>>1)%input.cast.additional.length].name:input.cast.pet.name):'';const storyLine=input.cast&&topic.id==='space'&&arc===0?['Welcome to our Mars school!','Our class map has gone missing.','Look! Paper marks lead outside.','We need a safe way across.','There is the map beside the greenhouse!','We are home before the final bell.'][i]:topic.arcs[arc][i];const lead=(speaker?speaker+': ':'')+storyLine;

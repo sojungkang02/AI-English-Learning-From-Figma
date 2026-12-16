@@ -4587,3 +4587,60 @@ footer > .pixel-type {
 .growth-grid .pixel-pet {max-width:100%}
 .room-scene .room-pet {width:14%;left:43%;bottom:14%}
 @media(min-width:701px) and (max-width:1200px){.growth-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.shelf .topic-cover {width:100%;aspect-ratio:2;object-fit:cover}
+.shelf .story-card:focus-visible,.shelf .story-card:hover {outline:2px solid var(--orange)}
+.lesson .paper,.creator form {padding:clamp(14px,2vw,28px)}
+.lesson h2,.lesson h3,.creator legend,.creator label {font-weight:700}
+.lesson h2 {font-size:21px}
+.study-intro,.steps,.read-columns,.choices {display:grid;gap:14px}
+.study-intro {grid-template-columns:1fr auto;align-items:center}
+.steps {grid-column:1/-1;grid-template-columns:repeat(4,1fr)}
+.steps span,.choices button,.creator fieldset button {background:var(--paper);border:1px solid var(--line);padding:10px}
+.steps [aria-current],.creator [aria-pressed=true],.choices button:hover {background:var(--orange);border-color:var(--ink)}
+.read-columns {grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);align-items:start;margin-top:20px}
+.comic-sheet button,.comic-sheet img,.terms button {display:block;width:100%}
+.comic-sheet button {cursor:zoom-in;margin-top:10px}
+.lesson .comic-sheet {padding:14px}
+.terms button {display:grid;grid-template-columns:1fr 1fr auto;text-align:left;gap:6px;border-top:1px solid var(--line);padding:12px 0}
+.terms button:hover {color:#aa4600}
+.terms p,.terms span,.study-intro p {font-size:14px}
+.terms p {margin:10px 0}
+.lesson #practice {border:none;padding:0;background:none;scroll-margin-top:18px}
+.lesson #practice h2 {font-size:28px}
+.lesson .steps {margin-top:15px}
+.quiz-columns {grid-template-columns:minmax(0,2.7fr) minmax(0,1fr)}
+.quiz-columns .terms button {display:block}
+.quiz-card h3 {font-size:22px;margin:20px 0}
+.choices {grid-template-columns:repeat(3,minmax(0,1fr));margin:24px 0}
+.clue {background:var(--mint);padding:18px;margin-top:18px;overflow-wrap:anywhere}
+.quiz-card textarea,.creator textarea {display:block;width:100%;padding:16px;min-height:110px;border:1px solid var(--line);margin:10px 0;background:white}
+.creator {max-width:850px;margin:auto}
+.creator .page-heading,.creator fieldset,.creator label {display:block;margin:22px 0}
+.creator fieldset button {margin:8px 8px 0 0}
+.creator form {border-color:var(--ink)}
+.creator .button {display:flex;margin-left:auto}
+.zoom-comic {margin:auto;width:min(96vw,900px);padding:16px;background:var(--paper)}
+.zoom-comic::backdrop {background:#271b16bb}
+.zoom-comic>img {width:100%}
+.panel-detail {position:relative;width:100%;aspect-ratio:1.5;overflow:hidden}
+.panel-detail img {position:absolute;width:200%;max-width:none}
+.lesson .cover-tile {width:100%;object-fit:cover}
+@media(max-width:850px){
+ .read-columns,.study-intro,.choices {grid-template-columns:minmax(0,1fr)}
+ .steps{grid-template-columns:1fr 1fr;gap:6px;font-size:13px}
+ .lesson .page-heading{display:block}
+ .lesson .page-heading a{display:block;margin:10px 0}
+}
+.week,.rewards,.weekdays{display:grid;gap:14px;margin:22px 0}
+.week{grid-template-columns:2fr 3fr}
+.weekdays{grid-template-columns:repeat(7,1fr);text-align:center;gap:5px}
+.weekdays span{border:1px solid var(--line);padding:8px 0}
+.rewards{grid-template-columns:repeat(4,1fr)}
+.attendance h2,.attendance h3{font-weight:700;font-size:20px;margin-bottom:12px}
+.attendance .paper{padding:20px}
+.attendance .pixel-pet{width:95px;float:right}
+.rewards svg{color:#bd5417;margin:16px 0}
+.rewards .button,.rewards small{display:block;margin:12px 0}
+.books{font-size:36px;width:76px;text-align:center;background:#dfba83;border:5px solid #895232}
+.room-scene .books{position:absolute;right:9%;top:16%;font-size:clamp(14px,3vw,34px);width:12%}
+@media(max-width:900px){.week{grid-template-columns:1fr}.rewards{grid-template-columns:repeat(2,minmax(0,1fr))}.rewards .button{padding:8px;font-size:13px}}
