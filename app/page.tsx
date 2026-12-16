@@ -27,7 +27,7 @@ import {
 } from "lucide-react";
 import { PixelPet, PixelItem, SceneArt, RoomArt } from "./components/PixelArt";
 import { EmotionPreview } from "./components/EmotionPreview";
-import { artwork, companionEmotion } from "@/lib/artwork";
+import { companionEmotion } from "@/lib/artwork";
 import { ComicArtwork } from "./components/PetAvatar";
 import type { Comic, Knowledge } from "@/lib/generation";
 
@@ -306,7 +306,6 @@ export default function Page() {
     [mobile, setMobile] = useState(false);
   const [exam, setExam] = useState("TOEFL"),
     [story, setStory] = useState("wetland"),
-    [idea, setIdea] = useState(""),
     [comic, setComic] = useState<
       (Comic & { adventureCustom?: boolean }) | null
     >(null),
@@ -394,12 +393,10 @@ export default function Page() {
         setBoxes(await api("surprises"));
       });
   }
-  async function generate(custom?:Creation) {
+  async function generate(custom:Creation) {
     await task(async () => {
       const result = await api("adventure/create", {
         storyId: story,
-        exam,
-        idea,
         ...custom,
       });
       history.replaceState(history.state,"",location.pathname);
@@ -803,126 +800,6 @@ export default function Page() {
                 description="先选考试词库，再找一个你感兴趣的故事。每个单词，都有自己的语境。"
               />
               <TopicShelf key={exam} exam={exam} changeExam={setExam}/>
-              <h2 style={{margin:"32px 0 16px"}}>更多冒险 · 阅读与拼写练习</h2>
-              <div className="story-grid">
-                {scenes.map((s) => (
-                    <button
-                      className={
-                        "story-card paper " + (story === s.id ? "selected" : "")
-                      }
-                      key={s.id}
-                      aria-pressed={story === s.id}
-                      onClick={() => setStory(s.id)}
-                    >
-                      <SceneArt scene={s.id} />
-                      <div className="story-copy">
-                        <div className="section-heading">
-                          <Badge tone={s.id === "wetland" ? "mint" : "neutral"}>
-                            {s.category}
-                          </Badge>
-                          <span className="muted">
-                            {story === s.id ? "已选择 · " : ""}约 10 分钟
-                          </span>
-                        </div>
-                        <h2>{s.title}</h2>
-                        <p className="muted story-english">{s.english}</p>
-                        <p>{s.description}</p>
-                        <div className="word-preview">
-                          <p className="muted">{exam} 主题词 · 词性预览</p>
-                          {(exam === "IELTS" && s.id === "wetland"
-                            ? [
-                                "environment · n.",
-                                "sustainable · adj.",
-                                "resource · n.",
-                              ]
-                            : s.words
-                          ).map((w) => (
-                            <strong key={w}>{w}</strong>
-                          ))}
-                        </div>
-                      </div>
-                    </button>
-                  ))}
-              </div>
-              <div className="adventure-launch">
-                <PixelPet species={pet?.species} level={pet?.level} />
-                <div>
-                  <h2>
-                    {pet?.name || "伙伴"}准备好了：{selectedStory.title}
-                  </h2>
-                  <p className="muted">
-                    {exam}。读漫画 → 填空 → 主动拼写，完成后才加入复习。
-                  </p>
-                </div>
-                <button
-                  className="button primary"
-                  disabled={busy || !session}
-                  onClick={()=>generate()}
-                >
-                  {busy ? <LoaderCircle className="spin" /> : <ArrowRight />}
-                  {busy ? "正在创作故事…" : "开始这段冒险"}
-                </button>
-              </div>
-              <section
-                className="paper comic-style-examples"
-                aria-label="漫画画风示例"
-              >
-                <div className="section-heading">
-                  <h2>漫画画风示例</h2>
-                  <span className="muted">Maya 与伙伴的湿地探险</span>
-                </div>
-                <p className="muted">
-                  四格参考插画，看看下一段冒险的模样。以下为画风示例，不是本次生成结果。
-                </p>
-                <div className="comic-example-grid">
-                  {artwork.examples.map((src, i) => (
-                    <figure key={src}>
-                      <img
-                        src={src}
-                        alt={`湿地漫画画风示例 ${i + 1}`}
-                        width="408"
-                        height="188"
-                        loading="lazy"
-                      />
-                      <figcaption>
-                        <span className="pixel-type">
-                          {String(i + 1).padStart(2, "0")}
-                        </span>{" "}
-                        {
-                          [
-                            "观察湿地的水位",
-                            "记录伙伴的发现",
-                            "沿着栈道去探索",
-                            "在故事里慢慢成长",
-                          ][i]
-                        }
-                      </figcaption>
-                    </figure>
-                  ))}
-                </div>
-              </section>
-              <details className="custom-story paper">
-                <summary>
-                  有自己的想法？自定义下一段故事{" "}
-                  <span className="muted">可选</span>
-                </summary>
-                <label htmlFor="story-idea">你的冒险设想</label>
-                <textarea
-                  id="story-idea"
-                  value={idea}
-                  maxLength={1000}
-                  onChange={(e) => setIdea(e.target.value)}
-                  placeholder="例如：和伙伴去湿地寻找新家，重点学习 adapt、habitat…"
-                />
-                <p className="muted">
-                  留空使用所选主题。默认使用本地主题生成；任意创作与 AI
-                  作画需要在服务器配置模型。
-                </p>
-              </details>
-              <p className="footnote">
-                <BookOpen size={18} />
-                词库随考试难度切换。预览为主题示例，实际目标词以生成的故事为准。
-              </p>
             </>
           )}
           {view === "reader" && comic && (

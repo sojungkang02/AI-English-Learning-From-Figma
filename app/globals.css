@@ -794,21 +794,6 @@ progress.purple::-moz-progress-bar {
 .adventure-launch .button {
   font-size: clamp(14px, 1.02vw, 18px);
 }
-.custom-story {
-  padding: 17px 21px;
-  margin-top: 24px;
-}
-.custom-story summary {
-  cursor: pointer;
-}
-.custom-story label {
-  display: block;
-  margin: 20px 0 8px;
-}
-.custom-story p {
-  font-size: 12px;
-  margin-top: 10px;
-}
 .footnote {
   display: flex;
   align-items: flex-start;
@@ -3113,10 +3098,6 @@ footer > .pixel-type {
     gap: 10px;
     line-height: 1.8;
   }
-  .custom-story {
-    padding: 15px;
-    font-size: 13px;
-  }
   .learning-steps {
     gap: 7px;
     margin-bottom: 21px;
@@ -4205,42 +4186,6 @@ footer > .pixel-type {
 .pet-emotion-sad.is-emoting > .pet-source-image {
   transform: rotate(-3deg);
 }
-.comic-style-examples {
-  padding: 24px;
-  margin-top: 26px;
-}
-.comic-style-examples > .muted {
-  font-size: 12px;
-  margin-top: 10px;
-}
-.comic-style-examples > .section-heading > .muted {
-  font-size: 12px;
-}
-.comic-example-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
-  margin-top: 22px;
-}
-.comic-example-grid > figure {
-  margin: 0;
-  border: 1px solid var(--line);
-  min-width: 0;
-}
-.comic-example-grid img {
-  display: block;
-  width: 100%;
-  height: auto;
-  image-rendering: pixelated;
-}
-.comic-example-grid figcaption {
-  padding: 11px 14px;
-  font-size: 12px;
-}
-.comic-example-grid figcaption > .pixel-type {
-  color: var(--muted);
-  margin-right: 10px;
-}
 .generated-comic-pet {
   width: 31%;
   left: 47%;
@@ -4281,20 +4226,6 @@ footer > .pixel-type {
     left: 39%;
     bottom: 8%;
   }
-  .comic-style-examples {
-    padding: 19px;
-  }
-  .comic-style-examples > .section-heading {
-    align-items: flex-start;
-    flex-wrap: wrap;
-  }
-  .comic-example-grid {
-    gap: 12px;
-  }
-  .comic-example-grid figcaption {
-    font-size: 10px;
-    padding: 9px;
-  }
   .emotion-effect {
     font-size: 13px;
   }
@@ -4302,9 +4233,6 @@ footer > .pixel-type {
 @media (max-width: 450px) {
   .hero-visual .scene-art {
     max-height: 250px;
-  }
-  .comic-example-grid {
-    grid-template-columns: 1fr;
   }
 }
 .item-art {
@@ -4644,3 +4572,4 @@ footer > .pixel-type {
 .books{font-size:36px;width:76px;text-align:center;background:#dfba83;border:5px solid #895232}
 .room-scene .books{position:absolute;right:9%;top:16%;font-size:clamp(14px,3vw,34px);width:12%}
 @media(max-width:900px){.week{grid-template-columns:1fr}.rewards{grid-template-columns:repeat(2,minmax(0,1fr))}.rewards .button{padding:8px;font-size:13px}}
+.lesson #practice {margin-top:0;outline:none}

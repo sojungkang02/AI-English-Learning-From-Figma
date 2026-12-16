@@ -35,7 +35,9 @@ test("all 16 covers lead to matching readers and embedded exercises", async ({
     await page.locator(".terms button").first().click();
     await expect(page.locator("dialog")).toBeVisible();
     await page.keyboard.press("Escape");
+    await expect(page.locator("#practice")).toHaveCount(0);
     await page.getByRole("link", { name: "练习", exact: true }).click();
+    await expect(page.locator(".comic-sheet")).toHaveCount(0);
     await expect(page.locator("#practice h2")).toBeInViewport();
     await expect(page.locator("#practice")).toContainText(title);
     for (const q of lesson.questions) {
@@ -49,6 +51,8 @@ test("all 16 covers lead to matching readers and embedded exercises", async ({
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBeLessThanOrEqual(page.viewportSize()!.width);
+    await page.getByText("← 回到漫画").click();
+    await expect(page.locator("#practice")).toHaveCount(0);
     await page.getByRole("link", { name: "← 返回主题学习" }).click();
     await expect(card).toBeVisible();
   }

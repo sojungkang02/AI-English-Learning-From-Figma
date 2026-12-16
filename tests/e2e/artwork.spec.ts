@@ -14,7 +14,7 @@ async function decode(images: Locator) {
   }
 }
 
-test("original Figma artwork is used in home, topic cards, style examples, pets, room and shop", async ({
+test("original Figma artwork is used in home, topic cards, pets, room and shop", async ({
   page,
 }) => {
   await page.goto("/");
@@ -33,16 +33,11 @@ test("original Figma artwork is used in home, topic cards, style examples, pets,
     "/artwork/lessons/0.jpg",
     "/artwork/lessons/1.jpg",
     "/artwork/lessons/2.jpg",
-    "/artwork/covers/wetland.png",
-    "/artwork/covers/space.png",
-    "/artwork/covers/history.png",
   ]);
   await decode(page.locator(".story-card>img"));
-  await expect(page.locator(".comic-example-grid img")).toHaveCount(4);
-  await decode(page.locator(".comic-example-grid img"));
-  await expect(page.locator(".comic-style-examples")).toContainText(
-    "不是本次生成结果",
-  );
+  await expect(page.getByText("更多冒险 · 阅读与拼写练习")).toHaveCount(0);
+  await expect(page.getByText("漫画画风示例")).toHaveCount(0);
+  await expect(page.getByText("开始这段冒险")).toHaveCount(0);
   await page.getByRole("button", { name: "我的伙伴", exact: true }).click();
   expect(
     await page

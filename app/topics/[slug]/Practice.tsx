@@ -1,5 +1,6 @@
 "use client";
-import { useState, useRef } from "react";
+import { usePractice } from "../usePractice";
+import { useState, useRef, useEffect } from "react";
 import { PencilLine } from "lucide-react";
 import type { comics } from "@/lib/topic-comics";
 import ielts from "@/lib/ielts.json";
@@ -34,6 +35,12 @@ const titles = [
 
 export default function Reader({ comic }: { comic: (typeof comics)[number] }) {
   const { index, title, exam, category, english, slug } = comic;
+  const practicing = usePractice();
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    if (practicing)
+      document.getElementById("practice")?.focus({ preventScroll: true });
+  }, [practicing]);
   const lesson = index < 8 ? toefl[index] : ielts[index - 8];
   const [step, setStep] = useState(0);
   const [sentence, setSentence] = useState("");
@@ -86,165 +93,178 @@ export default function Reader({ comic }: { comic: (typeof comics)[number] }) {
     );
   }
   return (
-    <article aria-label={"漫画阅读 · " + title} id="reading" className="lesson">
-      <div className="page-heading">
-        <div>
-          <p className="eyebrow">{exam} / READ THE COMIC</p>
-          <h1>{title}</h1>
-          <p className="subtitle">
-            {english}　·　{category}
-          </p>
-        </div>
-        <a href={back}>← 返回主题学习</a>
-      </div>
-      <section className="paper mint study-intro">
-        <div>
-          <h2>四步学单词</h2>
-          <p>
-            {index < 4
-              ? "读完这篇漫画，用四步练熟本篇目标词。"
-              : "先在漫画里找黄标词，再练习理解和运用。"}
-          </p>
-        </div>
-        <a className="button primary" href="#practice" aria-label="练习">
-          <PencilLine size={16} />
-          开始四步练习 →
-        </a>
-        <div className="steps">
-          {steps.map((label) => (
-            <span key={label}>{label}</span>
-          ))}
-        </div>
-      </section>
-      <div className="read-columns">
-        <section className="paper comic-sheet">
-          <b>原版漫画</b>
-          <button onClick={() => zoom(0)}>
-            <img src={src} alt={title + " · 原版漫画"} />
-          </button>
-        </section>
-        <aside className="paper terms">
-          <h2>{index < 4 ? "单词预习" : "原漫画黄标词"}</h2>
-          <p>{lesson.vocab.length} 个目标词 · 点词条看对应画格</p>
-          {lesson.vocab.map(([word, meaning], i) => (
-            <button key={word} onClick={() => zoom(panelFor(i))}>
-              <b>{word}</b>
-              <span>{meaning}</span>↗
-            </button>
-          ))}
-          {index === 15 && (
-            <p>
-              史实校注：贝克勒尔发现自发放射性。居里夫人死于再生障碍性贫血。
-            </p>
-          )}
-        </aside>
-      </div>
-      <section id="practice" tabIndex={-1}>
-        <p className="eyebrow">{exam} / WORD PRACTICE</p>
-        <h2>{lesson ? titles[step] : "练习 · " + title}</h2>
-        <>
-          <p>
-            {title} ·{" "}
-            {step === 4 ? "四步练习完成" : "看画格里的对白，练习理解和运用。"}
-          </p>
-          <div className="steps">
-            {steps.map((label, i) => (
-              <span key={label} aria-current={step === i ? "step" : undefined}>
-                {label}
-              </span>
-            ))}
-          </div>
-          <div className="read-columns quiz-columns">
-            <div className="paper quiz-card">
-              {question ? (
-                <>
-                  <b>{steps[step]} · 单选</b>
-                  <div className="clue">
-                    {step === 0 && <strong>{lesson.context}</strong>}
-                    <p>{lesson.hint}</p>
-                  </div>
-                  <h3>{question.prompt}</h3>
-                  <div className="choices">
-                    {question.choices.map((choice, i) => (
-                      <button
-                        key={choice}
-                        onClick={() => next(i === question.correct)}
-                      >
-                        {"ABC"[i]}　{choice}
-                      </button>
-                    ))}
-                  </div>
-                  <p className="muted">选一个答案，正确后进入下一步。</p>
-                </>
-              ) : step === 3 ? (
-                <>
-                  <h3>{lesson.write}</h3>
-                  <textarea
-                    maxLength={500}
-                    aria-label="独立用词"
-                    value={sentence}
-                    onChange={(e) => setSentence(e.target.value)}
-                    placeholder={`用 ${target} 写一个英文句子…`}
-                  />
-                  <button
-                    className="button"
-                    onClick={() => setSentence(lesson.example)}
-                  >
-                    填入示例句
-                  </button>
-                  <button
-                    className="button primary"
-                    onClick={() =>
-                      next(
-                        sentence.trim().split(/\s+/).length >= 4 &&
-                          (
-                            " " +
-                            sentence
-                              .toLowerCase()
-                              .replace(/[^a-z -]/g, " ")
-                              .replace(/\s+/g, " ") +
-                            " "
-                          ).includes(" " + target.toLowerCase() + " "),
-                      )
-                    }
-                  >
-                    确认答案 →
-                  </button>
-                  <p className="muted">本地练习仅检查目标词和句子长度。</p>
-                </>
-              ) : (
-                <>
-                  <h3>四步已完成 · {target}</h3>
-                  <p className="clue">{sentence}</p>
-                  <button className="button" onClick={start}>
-                    重新练习
-                  </button>
-                  <a className="button primary" href={back}>
-                    继续选{exam === "IELTS" ? "雅思" : "托福"}主题 →
-                  </a>
-                </>
-              )}
-              <p role="status">{error}</p>
+    <article
+      aria-label={(practicing ? "四步练习 · " : "漫画阅读 · ") + title}
+      className="lesson"
+    >
+      {!practicing ? (
+        <div id="reading">
+          <div className="page-heading">
+            <div>
+              <p className="eyebrow">{exam} / READ THE COMIC</p>
+              <h1>{title}</h1>
+              <p className="subtitle">
+                {english}　·　{category}
+              </p>
             </div>
-            <aside className="paper terms">
-              <button
-                onClick={() =>
-                  zoom(panelFor(lesson.vocab.findIndex(([w]) => w === target)))
-                }
-              >
-                原漫画分镜　放大 ↗
+            <a href={back}>← 返回主题学习</a>
+          </div>
+          <section className="paper mint study-intro">
+            <div>
+              <h2>四步学单词</h2>
+              <p>
+                {index < 4
+                  ? "读完这篇漫画，用四步练熟本篇目标词。"
+                  : "先在漫画里找黄标词，再练习理解和运用。"}
+              </p>
+            </div>
+            <a className="button primary" href="#practice" aria-label="练习">
+              <PencilLine size={16} />
+              开始四步练习 →
+            </a>
+            <div className="steps">
+              {steps.map((label) => (
+                <span key={label}>{label}</span>
+              ))}
+            </div>
+          </section>
+          <div className="read-columns">
+            <section className="paper comic-sheet">
+              <b>原版漫画</b>
+              <button onClick={() => zoom(0)}>
+                <img src={src} alt={title + " · 原版漫画"} />
               </button>
-              {strip(panelFor(lesson.vocab.findIndex(([w]) => w === target)))}
-              <h3>{target}</h3>
-              <p>{lesson.ipa}</p>
-              {step > 0 && (
-                <p>{lesson.vocab.find(([w]) => w === target)?.[1]}</p>
+            </section>
+            <aside className="paper terms">
+              <h2>{index < 4 ? "单词预习" : "原漫画黄标词"}</h2>
+              <p>{lesson.vocab.length} 个目标词 · 点词条看对应画格</p>
+              {lesson.vocab.map(([word, meaning], i) => (
+                <button key={word} onClick={() => zoom(panelFor(i))}>
+                  <b>{word}</b>
+                  <span>{meaning}</span>↗
+                </button>
+              ))}
+              {index === 15 && (
+                <p>
+                  史实校注：贝克勒尔发现自发放射性。居里夫人死于再生障碍性贫血。
+                </p>
               )}
-              <a href="#reading">← 回到漫画</a>
             </aside>
           </div>
-        </>
-      </section>
+        </div>
+      ) : (
+        <section id="practice" tabIndex={-1}>
+          <p className="eyebrow">{exam} / WORD PRACTICE</p>
+          <h2>{titles[step]}</h2>
+          <>
+            <p>
+              {title} ·{" "}
+              {step === 4 ? "四步练习完成" : "看画格里的对白，练习理解和运用。"}
+            </p>
+            <div className="steps">
+              {steps.map((label, i) => (
+                <span
+                  key={label}
+                  aria-current={step === i ? "step" : undefined}
+                >
+                  {label}
+                </span>
+              ))}
+            </div>
+            <div className="read-columns quiz-columns">
+              <div className="paper quiz-card">
+                {question ? (
+                  <>
+                    <b>{steps[step]} · 单选</b>
+                    <div className="clue">
+                      {step === 0 && <strong>{lesson.context}</strong>}
+                      <p>{lesson.hint}</p>
+                    </div>
+                    <h3>{question.prompt}</h3>
+                    <div className="choices">
+                      {question.choices.map((choice, i) => (
+                        <button
+                          key={choice}
+                          onClick={() => next(i === question.correct)}
+                        >
+                          {"ABC"[i]}　{choice}
+                        </button>
+                      ))}
+                    </div>
+                    <p className="muted">选一个答案，正确后进入下一步。</p>
+                  </>
+                ) : step === 3 ? (
+                  <>
+                    <h3>{lesson.write}</h3>
+                    <textarea
+                      maxLength={500}
+                      aria-label="独立用词"
+                      value={sentence}
+                      onChange={(e) => setSentence(e.target.value)}
+                      placeholder={`用 ${target} 写一个英文句子…`}
+                    />
+                    <button
+                      className="button"
+                      onClick={() => setSentence(lesson.example)}
+                    >
+                      填入示例句
+                    </button>
+                    <button
+                      className="button primary"
+                      onClick={() =>
+                        next(
+                          sentence.trim().split(/\s+/).length >= 4 &&
+                            (
+                              " " +
+                              sentence
+                                .toLowerCase()
+                                .replace(/[^a-z -]/g, " ")
+                                .replace(/\s+/g, " ") +
+                              " "
+                            ).includes(" " + target.toLowerCase() + " "),
+                        )
+                      }
+                    >
+                      确认答案 →
+                    </button>
+                    <p className="muted">本地练习仅检查目标词和句子长度。</p>
+                  </>
+                ) : (
+                  <>
+                    <h3>四步已完成 · {target}</h3>
+                    <p className="clue">{sentence}</p>
+                    <button className="button" onClick={start}>
+                      重新练习
+                    </button>
+                    <a className="button primary" href={back}>
+                      继续选{exam === "IELTS" ? "雅思" : "托福"}主题 →
+                    </a>
+                  </>
+                )}
+                <p role="status">{error}</p>
+              </div>
+              <aside className="paper terms">
+                <button
+                  onClick={() =>
+                    zoom(
+                      panelFor(lesson.vocab.findIndex(([w]) => w === target)),
+                    )
+                  }
+                >
+                  原漫画分镜　放大 ↗
+                </button>
+                {strip(panelFor(lesson.vocab.findIndex(([w]) => w === target)))}
+                <h3>{target}</h3>
+                <p>{lesson.ipa}</p>
+                {step > 0 && (
+                  <p>{lesson.vocab.find(([w]) => w === target)?.[1]}</p>
+                )}
+                <a href="#reading">← 回到漫画</a>
+              </aside>
+            </div>
+          </>
+        </section>
+      )}
       <dialog ref={dialog} className="zoom-comic">
         <button className="button" onClick={() => dialog.current?.close()}>
           关闭 ×

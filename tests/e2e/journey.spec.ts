@@ -18,10 +18,12 @@ test("comic → cloze → independent spelling → saved SRS, rewards and room",
   await expect(
     page.getByRole("heading", { name: "今天，去哪里冒险？" }),
   ).toBeVisible();
+  await page.getByText("生成学习内容").click();
+  await page.locator(".creator textarea").fill("湿地");
   const response = page.waitForResponse((r) =>
     r.url().endsWith("/api/adventure/create"),
   );
-  await page.getByRole("button", { name: "开始这段冒险" }).click();
+  await page.getByText("生成我的漫画").click();
   const comic = (await (await response).json()).comic;
   await expect(page.locator(".comic-panel")).toHaveCount(6);
   await expect(
@@ -176,12 +178,12 @@ test("custom ideas keep the existing themed generation and individual panel imag
   await page.goto("/");
   await expect(page.locator(".loading-state")).toHaveCount(0);
   await page.getByRole("button", { name: "主题学习", exact: true }).click();
-  await page.locator(".custom-story summary").click();
-  await page.getByLabel("你的冒险设想").fill("厨房里做蛋糕，重点学习 recipe");
+  await page.getByText("生成学习内容").click();
+  await page.locator(".creator textarea").fill("厨房里做蛋糕，重点学习 recipe");
   const created = page.waitForResponse((r) =>
     r.url().endsWith("/api/adventure/create"),
   );
-  await page.getByRole("button", { name: "开始这段冒险" }).click();
+  await page.getByText("生成我的漫画").click();
   const response = await (await created).json();
   expect(response.comic.adventureCustom).toBe(true);
   expect(response.comic.topic).toBe("美食烹饪");
