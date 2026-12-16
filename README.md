@@ -5,6 +5,7 @@
 기존 `sojungkang02/AI-Learning-Chinese-Version`의 `d4aadce067fb07f2cf1726d1cbcd95759f3b04f7`을 기반으로 새 저장소에서 작업했습니다. 기존 저장소와 배포 사이트는 수정하지 않았습니다.
 
 ## 데모 배포
+배포 주소 뒤에 `/topics`를 붙이면 외부 API나 학습 세션 없이 TOEFL·IELTS 만화 16편을 볼 수 있습니다. 홈의 主题学习 메뉴에서도 같은 카드를 열 수 있습니다.
 
 [Render에서 배포 시작](https://render.com/deploy?repo=https://github.com/sojungkang02/AI-English-Learning-From-Figma)
 

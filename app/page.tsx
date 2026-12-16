@@ -1,4 +1,5 @@
 "use client";
+import TopicShelf from "./components/TopicShelf";
 
 import { useEffect, useRef, useState } from "react";
 import {
@@ -309,7 +310,6 @@ export default function Page() {
     [mobile, setMobile] = useState(false);
   const [exam, setExam] = useState("TOEFL"),
     [story, setStory] = useState("wetland"),
-    [filter, setFilter] = useState("全部主题"),
     [idea, setIdea] = useState(""),
     [comic, setComic] = useState<
       (Comic & { adventureCustom?: boolean }) | null
@@ -342,6 +342,7 @@ export default function Page() {
   }
   useEffect(() => {
     mounted.current = true;
+    if (window.location.hash === "#topics") setView("topics");
     refresh().catch((e) => setError(e.message));
     return () => {
       mounted.current = false;
@@ -871,43 +872,10 @@ export default function Page() {
                 title="今天，去哪里冒险？"
                 description="先选考试词库，再找一个你感兴趣的故事。每个单词，都有自己的语境。"
               />
-              <div className="topic-controls">
-                <div className="exam-tabs" role="group" aria-label="考试词库">
-                  {["TOEFL", "IELTS"].map((e) => (
-                    <button
-                      key={e}
-                      aria-pressed={exam === e}
-                      className={exam === e ? "selected" : ""}
-                      onClick={() => setExam(e)}
-                    >
-                      {e}
-                    </button>
-                  ))}
-                </div>
-                <div className="topic-filters">
-                  {["全部主题", "自然科学", "人文历史"].map((f) => (
-                    <button
-                      key={f}
-                      className={"badge " + (filter === f ? "peach" : "")}
-                      aria-pressed={filter === f}
-                      onClick={() => setFilter(f)}
-                    >
-                      {f}
-                    </button>
-                  ))}
-                  <span className="muted">3 段精选故事</span>
-                </div>
-              </div>
+              <TopicShelf key={exam} exam={exam} changeExam={setExam}/>
+              <h2 style={{margin:"32px 0 16px"}}>更多冒险 · 阅读与拼写练习</h2>
               <div className="story-grid">
-                {scenes
-                  .filter(
-                    (s) =>
-                      filter === "全部主题" ||
-                      (filter === "人文历史"
-                        ? s.id === "history"
-                        : s.id !== "history"),
-                  )
-                  .map((s) => (
+                {scenes.map((s) => (
                     <button
                       className={
                         "story-card paper " + (story === s.id ? "selected" : "")
