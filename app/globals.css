@@ -1,6 +1,8 @@
 @import "tailwindcss";
 
 :root {
+  --pet-card-size: 60px;
+  --pet-portrait-size: 68px;
   --cream: #fff8e7;
   --paper: #fffdf6;
   --ink: #3f3430;
@@ -583,7 +585,7 @@ progress.purple::-moz-progress-bar {
   height: clamp(140px, 10vw, 185px);
 }
 .pet-portrait > .pixel-pet {
-  width: min(48%, 68px);
+  width: min(48%, var(--pet-portrait-size));
 }
 .pet-quote {
   text-align: center;
@@ -1185,9 +1187,10 @@ progress.purple::-moz-progress-bar {
 }
 .room-pet {
   position: absolute;
-  left: 42%;
-  bottom: 15%;
-  width: 16%;
+  left: 50%;
+  translate: -50% 0;
+  bottom: 14%;
+  width: min(14%, var(--pet-portrait-size));
   height: auto;
   filter: drop-shadow(1px 2px 0 #86583f30);
 }
@@ -1289,7 +1292,7 @@ progress.purple::-moz-progress-bar {
   background: var(--mint);
 }
 .sleep-banner > .pixel-pet {
-  width: 100px;
+  width: var(--pet-portrait-size);
 }
 .sleep-banner > div {
   flex: 1;
@@ -1334,7 +1337,7 @@ progress.purple::-moz-progress-bar {
   background: var(--yellow);
 }
 .friend-portrait > .pixel-pet {
-  width: min(42%, 60px);
+  width: min(42%, var(--pet-card-size));
 }
 .friend-card h2 {
   font-size: clamp(19px, 1.5vw, 27px);
@@ -1880,8 +1883,9 @@ progress.purple::-moz-progress-bar {
   justify-content: center;
   flex-direction: column;
 }
+.review-layout .recall-companion .pixel-pet,
 .empty-state > .pixel-pet {
-  width: 130px;
+  width: var(--pet-portrait-size);
   margin-bottom: 20px;
 }
 .empty-state > p {
@@ -1958,7 +1962,7 @@ progress.purple::-moz-progress-bar {
   padding: 1px 6px;
 }
 .growth-grid .pixel-pet {
-  width: 100px;
+  width: var(--pet-card-size);
   margin: 20px auto;
 }
 .growth-grid h3 {
@@ -3803,9 +3807,6 @@ footer > .pixel-type {
     flex-wrap: wrap;
     gap: 15px;
   }
-  .sleep-banner > .pixel-pet {
-    width: 75px;
-  }
   .sleep-banner h2 {
     font-size: 20px;
   }
@@ -4110,11 +4111,6 @@ footer > .pixel-type {
   aspect-ratio: 370/190;
   object-fit: contain;
 }
-.room-pet {
-  width: 23%;
-  left: 39%;
-  bottom: 8%;
-}
 .emotion-effect {
   position: absolute;
   right: 14%;
@@ -4215,11 +4211,6 @@ footer > .pixel-type {
     max-height: 240px;
     object-fit: contain;
   }
-  .room-pet {
-    width: 24%;
-    left: 39%;
-    bottom: 8%;
-  }
   .emotion-effect {
     font-size: 13px;
   }
@@ -4237,9 +4228,6 @@ footer > .pixel-type {
   width: 90px;
   height: 90px;
 }
-.growth-grid .pixel-pet {
-  width: 125px;
-}
 .emotion-grid .pixel-pet {
   width: 115px;
 }
@@ -4253,9 +4241,6 @@ footer > .pixel-type {
   .item-art .pixel-item {
     width: 70px;
     height: 70px;
-  }
-  .growth-grid .pixel-pet {
-    width: 120px;
   }
   .emotion-grid .pixel-pet {
     width: 105px;
@@ -4488,7 +4473,6 @@ footer > .pixel-type {
 .theme-preview button[aria-pressed=true]:not(.emotion-card) {background:#fff0dc;border-color:var(--orange);outline:1px solid var(--orange)}
 .theme-preview .growth-grid {margin-bottom:24px}
 .growth-grid .pixel-pet {max-width:100%}
-.room-scene .room-pet {width:14%;left:43%;bottom:14%}
 @media(min-width:701px) and (max-width:1200px){.growth-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .shelf .topic-cover {width:100%;aspect-ratio:2;object-fit:cover}
 .shelf .story-card:focus-visible,.shelf .story-card:hover {outline:2px solid var(--orange)}
@@ -4541,7 +4525,7 @@ footer > .pixel-type {
 .rewards{grid-template-columns:repeat(4,1fr)}
 .attendance h2,.attendance h3{font-weight:700;font-size:20px;margin-bottom:12px}
 .attendance .paper{padding:20px}
-.attendance .pixel-pet{width:95px;float:right}
+.attendance .pixel-pet{width:var(--pet-card-size);float:right}
 .rewards svg{color:#bd5417;margin:16px 0}
 .rewards .button,.rewards small{display:block;margin:12px 0}
 .books{font-size:36px;width:76px;text-align:center;background:#dfba83;border:5px solid #895232}
