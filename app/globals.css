@@ -582,8 +582,8 @@ progress.purple::-moz-progress-bar {
   justify-content: center;
   height: clamp(140px, 10vw, 185px);
 }
-.pet-portrait .pixel-pet {
-  width: 150px;
+.pet-portrait > .pixel-pet {
+  width: min(48%, 68px);
 }
 .pet-quote {
   text-align: center;
@@ -1333,8 +1333,8 @@ progress.purple::-moz-progress-bar {
 .friend-card.selected .friend-portrait {
   background: var(--yellow);
 }
-.friend-portrait .pixel-pet {
-  width: 150px;
+.friend-portrait > .pixel-pet {
+  width: min(42%, 60px);
 }
 .friend-card h2 {
   font-size: clamp(19px, 1.5vw, 27px);
@@ -2244,9 +2244,6 @@ footer > .pixel-type {
   }
   .pet-portrait {
     height: 140px;
-  }
-  .pet-portrait .pixel-pet {
-    width: 120px;
   }
   .pet-quote {
     font-size: 12px;
@@ -3937,9 +3934,6 @@ footer > .pixel-type {
   .friend-portrait {
     height: 110px;
   }
-  .friend-portrait > .pixel-pet {
-    width: 115px;
-  }
   .friend-collection {
     flex-wrap: wrap;
   }
@@ -4084,7 +4078,7 @@ footer > .pixel-type {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  image-rendering: pixelated;
+  image-rendering: auto;
   user-select: none;
 }
 .pet-equipped-overlays {
@@ -4243,13 +4237,6 @@ footer > .pixel-type {
   width: 90px;
   height: 90px;
 }
-.friend-portrait > .pixel-pet {
-  width: 190px;
-  max-width: 100%;
-}
-.pet-portrait .pixel-pet {
-  width: 180px;
-}
 .growth-grid .pixel-pet {
   width: 125px;
 }
@@ -4261,23 +4248,11 @@ footer > .pixel-type {
     width: 75px;
     height: 75px;
   }
-  .friend-portrait > .pixel-pet {
-    width: 160px;
-  }
-  .pet-portrait .pixel-pet {
-    width: 155px;
-  }
 }
 @media (max-width: 700px) {
   .item-art .pixel-item {
     width: 70px;
     height: 70px;
-  }
-  .friend-portrait > .pixel-pet {
-    width: 160px;
-  }
-  .pet-portrait .pixel-pet {
-    width: 150px;
   }
   .growth-grid .pixel-pet {
     width: 120px;
