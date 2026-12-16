@@ -4554,12 +4554,6 @@ footer > .pixel-type {
 .shelf .story-card:is(:hover,:focus-visible) {outline: 2px solid var(--orange);}
 .turn { background:var(--orange); border:1px solid; width:36px; height:36px; font-size:21px; }
 .turn:disabled {background:transparent; opacity:.45;}
-.mini-reader {
-  margin:auto; width:min(1080px,94vw); padding:clamp(16px,3vw,36px);
-  background:var(--paper); color:var(--ink); border:2px solid;
-}
-.mini-reader::backdrop {background:#25170fb3;}
-.mini-reader h2 {margin:18px 0 4px;}
 .panels {display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:20px;}
 .panels figure {border:2px solid; background:#fff; margin:0;}
 .panels figure > div {overflow:hidden;}
@@ -4567,3 +4561,17 @@ footer > .pixel-type {
 .panels figure:last-child .cover-tile {transform:scale(1.6); transform-origin:20% 60%;}
 .panels figcaption {padding:16px; font-size:18px; line-height:1.45;}
 @media(max-width:760px){.panels{grid-template-columns:1fr}.topic-filters{flex-wrap:wrap}}
+.shelf a, .topic-reader a {color:inherit;text-decoration:none}
+.topic-reader {max-width:1120px;margin:auto;padding:0 4vw 10vh}
+.topic-reader header,.topic-reader header a {display:flex;align-items:center;gap:10px}
+.topic-reader header {justify-content:space-between;padding:18px 0;border-bottom:1px solid var(--line);margin-bottom:30px}
+.topic-reader h1,.topic-reader h2 {font-weight:800;font-size:clamp(24px,3vw,36px);margin:8px 0}
+.topic-reader mark {background:var(--yellow);font-weight:bold;color:inherit}
+#practice {margin-top:48px;padding:clamp(16px,3vw,36px);border:1px solid var(--ink);background:var(--paper);scroll-margin-top:16px}
+#practice fieldset {min-width:0;margin:24px 0 0;padding:16px 0;border-bottom:1px dashed var(--line)}
+#practice legend {font-size:18px;font-weight:bold}
+#practice fieldset button {border:1px solid var(--ink);padding:9px 14px;margin:0 8px 8px 0}
+#practice button[aria-pressed=true] {background:var(--orange)}
+#practice button[aria-pressed=true]:disabled {background:var(--mint);opacity:1}
+#practice [role=status] {min-height:24px}
+#practice .button {margin:16px 16px 16px 0}
