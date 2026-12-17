@@ -1,0 +1,145 @@
+import { randomUUID } from "node:crypto";
+
+export class BudgetBlocked extends Error {}
+export class ParateraError extends Error {}
+
+const model = "DeepSeek-V4.1-Flash";
+const endpoint = "https://llmapi.paratera.com/v1/chat/completions";
+const limit = 20_000_000; // Lifetime total for this ledger, in millionths of CNY.
+const maxOutput = 8192;
+const unavailable = "预算记录不可用，已暂停付费请求";
+
+// Turso HTTP pipeline uses SQLite integer strings. No prompts or keys in the ledger.
+async function execute(sql: string, values: (string | number | null)[]) {
+  try {
+    const url = new URL(process.env.AI_LEDGER_URL || "");
+    const token = process.env.AI_LEDGER_TOKEN?.trim();
+    if (
+      !token ||
+      url.protocol !== "https:" ||
+      !url.hostname.endsWith(".turso.io") ||
+      url.username ||
+      url.password ||
+      url.port ||
+      url.pathname !== "/" ||
+      url.search ||
+      url.hash
+    )
+      throw new Error();
+    const args = values.map((value) =>
+      value === null
+        ? { type: "null" }
+        : {
+            type: typeof value === "number" ? "integer" : "text",
+            value: String(value),
+          },
+    );
+    const response = await fetch(url.origin + "/v2/pipeline", {
+      method: "POST",
+      redirect: "error",
+      cache: "no-store",
+      signal: AbortSignal.timeout(10000),
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + token,
+      },
+      body: JSON.stringify({
+        requests: [{ type: "execute", stmt: { sql, args } }, { type: "close" }],
+      }),
+    });
+    if (!response.ok) throw new Error();
+    const result = (await response.json()).results[0].response.result;
+    if (!Array.isArray(result.rows)) throw new Error();
+    return result.rows;
+  } catch {
+    throw new BudgetBlocked(unavailable);
+  }
+}
+
+function tokens(value: unknown): number | null {
+  return typeof value === "number" &&
+    Number.isSafeInteger(value) &&
+    value >= 0 &&
+    value <= 10_000_000
+    ? value
+    : null;
+}
+
+export async function parateraChat(
+  stage: string,
+  messages: { role: string; content: string }[],
+) {
+  const key = process.env.PARATERA_API_KEY?.trim();
+  if (!key) throw new ParateraError("请设置 PARATERA_API_KEY 或使用 mock 模式");
+  const body = JSON.stringify({
+    model,
+    messages,
+    stream: false,
+    max_tokens: maxOutput,
+    response_format: { type: "json_object" },
+  });
+  const bytes = Buffer.byteLength(body);
+  if (bytes > 128 * 1024) throw new ParateraError("请求过长，请缩短内容");
+  // School rate card: 2 CNY/M input, 8 CNY/M output. Ignore cache discounts.
+  // Bytes plus framing allowance are a conservative estimate, not a billing guarantee.
+  const reserve = (bytes + 4096) * 2 + maxOutput * 8;
+  const id = randomUUID();
+  // Single conditional write serializes competing reservations across instances.
+  const rows = await execute(
+    `INSERT INTO paratera_calls(id,model,stage,held_micro_cny)
+    SELECT ?,?,?,? WHERE (SELECT COALESCE(SUM(held_micro_cny),0) FROM paratera_calls)
+    <= ? RETURNING id`,
+    [id, model, stage, reserve, limit - reserve],
+  );
+  if (rows.length !== 1 || rows[0][0].value !== id)
+    throw new BudgetBlocked("测试预算不足，已暂停付费请求");
+
+  let status = 0;
+  let data;
+  try {
+    const response = await fetch(endpoint, {
+      method: "POST",
+      redirect: "error",
+      cache: "no-store",
+      signal: AbortSignal.timeout(90000),
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + key,
+      },
+      body,
+    });
+    status = response.status;
+    data = await response.json();
+  } catch {
+    // No blind retry after a timeout or an unreadable response.
+  }
+  const input = tokens(data?.usage?.prompt_tokens);
+  const output = tokens(data?.usage?.completion_tokens);
+  const total = data?.usage?.total_tokens;
+  const known =
+    input !== null &&
+    input > 0 &&
+    output !== null &&
+    output > 0 &&
+    (total === undefined || total === input + output);
+  const observed = (input ?? 0) * 2 + (output ?? 0) * 8;
+  const charged = known ? observed : Math.max(reserve, observed);
+  const ok = status >= 200 && status < 300 && !!data?.choices?.[0];
+  const saved = await execute(
+    `UPDATE paratera_calls SET status=?,http_status=?,
+    input_tokens=?,output_tokens=?,held_micro_cny=? WHERE id=? AND status='reserved'
+    RETURNING id`,
+    [
+      ok ? (known ? "reported" : "unknown") : "failed",
+      status || null,
+      input,
+      output,
+      charged,
+      id,
+    ],
+  );
+  if (saved.length !== 1) throw new BudgetBlocked(unavailable);
+  if (!ok)
+    throw new ParateraError("Paratera 请求失败 " + (status || "网络超时"));
+  return data.choices[0];
+}

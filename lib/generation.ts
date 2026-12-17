@@ -1,3 +1,4 @@
+import {BudgetBlocked} from './paratera';
 import {scenePetState,type PetSceneState,type PetEmotion,type PetAction} from './pet-state';
 import {createHash,randomInt} from 'node:crypto';
 import {resolveDifficulty} from './difficulty';
@@ -36,12 +37,23 @@ export function createLocalStory(input:GenerateInput,variation:number){
 }
 const imageCache=new Map<string,string>();
 export async function generateComic(input:GenerateInput,options:GenerationOptions={}):Promise<Comic>{
+ const school = process.env.LLM_PROVIDER === 'paratera';
+ try {
+   return await generateWithProvider(input,options,school);
+ } catch (error) {
+   if (!school || !(error instanceof BudgetBlocked)) throw error;
+   console.warn('[ComicLingo] Paratera blocked:',error.message);
+   return generateWithProvider({...input,lowCost:true},options,false);
+ }
+}
+
+async function generateWithProvider(input:GenerateInput,options:GenerationOptions,school:boolean):Promise<Comic>{
  resolveDifficulty(input.difficulty);
  if(input.cast){if(!petSpecies.some(p=>p.id===input.cast!.pet.species)||input.cast.additional.length>2)throw new Error('角色设定无效');if(!localModeration(JSON.stringify(input.cast)).safe)throw new Error('角色信息不适合未成年人，请使用友好的虚构角色');const names=[input.cast.pet.name,...input.cast.additional.map(c=>c.name.trim())];if(names.some(n=>!n)||new Set(names).size!==names.length)throw new Error('请为每个角色填写不同的名字');}
  const moderation=localModeration(input.idea);const safeInput={...input,idea:moderation.rewritten};
  const deepseek=process.env.LLM_PROVIDER==='deepseek';
- const useRemote=deepseek||process.env.LLM_PROVIDER==='remote';
- if(useRemote&&!deepseek&&!process.env.LLM_API_KEY)throw new Error('请在服务器环境变量中设置 LLM_API_KEY，或使用本地主题模式');
+ const useRemote=school||deepseek||process.env.LLM_PROVIDER==='remote';
+ if(useRemote&&!school&&!deepseek&&!process.env.LLM_API_KEY)throw new Error('请在服务器环境变量中设置 LLM_API_KEY，或使用本地主题模式');
  const provider=useRemote?new RemoteLLM():new MockLLM();
  let variation=options.variation??++sequence;
  let local=createLocalStory(safeInput,variation);
@@ -63,7 +75,8 @@ export async function generateComic(input:GenerateInput,options:GenerationOption
  if(!localModeration(JSON.stringify({script,knowledge:extracted,quiz})).safe)throw new Error('生成内容未通过安全审核，请更换设想重试');
  if(options.recentDialogues?.includes(script.panels.map(p=>p.dialogue).join('\n')))throw new Error('生成内容与最近的故事重复，请重新生成');
  if(deepseek) console.info('[ComicLingo] DeepSeek text validated: 6 panels, '+extracted.knowledge.length+' words, '+quiz.questions.length+' questions');
- const wantsRemoteImages=process.env.IMAGE_PROVIDER==='remote'&&!input.lowCost;
+ if(school) console.info('[ComicLingo] Paratera text validated: 6 panels');
+ const wantsRemoteImages=!school&&process.env.IMAGE_PROVIDER==='remote'&&!input.lowCost;
  if(wantsRemoteImages&&!process.env.IMAGE_API_KEY&&!process.env.LLM_API_KEY)throw new Error('请在服务器环境变量中设置 IMAGE_API_KEY 后启用 AI 作画');
  const images:ImageProvider=wantsRemoteImages?new RemoteImage():new MockImage();let imageFallbacks=0;
  // Bounded concurrency avoids holding six image requests at once on a small demo instance.

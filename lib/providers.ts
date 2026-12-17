@@ -1,3 +1,4 @@
+import {BudgetBlocked, ParateraError, parateraChat} from './paratera';
 import {readFileSync} from 'node:fs';
 import {schemas,validate} from './schemas';
 import {renderComicArt,type ImageContext} from './comic-art';
@@ -7,6 +8,14 @@ class ProviderConfigError extends Error {}
 
 export class RemoteLLM implements LLMProvider {
   async generate(stage:keyof typeof schemas, input:unknown, schema:object, repair?:string) {
+    const template = readFileSync(process.cwd()+'/prompts/'+(stage==='script'?'script.md':'stages.md'),'utf8');
+    const messages = [
+          {role:'system',content:template+'\nStage: '+stage+'\nSchema: '+JSON.stringify(schema)},
+          {role:'user',content:JSON.stringify({input,repair})}
+    ];
+    if (process.env.LLM_PROVIDER === 'paratera') {
+      return parseChoice(await parateraChat(stage,messages));
+    }
     const deepseek = process.env.LLM_PROVIDER === 'deepseek';
     const key = (deepseek ? process.env.DEEPSEEK_API_KEY : process.env.LLM_API_KEY)?.trim();
     const model = process.env.LLM_MODEL?.trim() || (deepseek ? '' : 'gpt-4o-mini');
@@ -16,17 +25,15 @@ export class RemoteLLM implements LLMProvider {
     // Never send a DeepSeek key to a legacy OpenAI-compatible endpoint.
     const base = deepseek ? 'https://api.deepseek.com'
       : (process.env.LLM_BASE_URL || 'https://api.openai.com/v1').replace(/\/+$/, '');
-    const template = readFileSync(process.cwd()+'/prompts/'+(stage==='script'?'script.md':'stages.md'),'utf8');
+    if (new URL(base).hostname.toLowerCase().replace(/\.$/, '') === 'llmapi.paratera.com')
+      throw new ProviderConfigError('请使用 LLM_PROVIDER=paratera 启用预算保护');
     const response = await fetch(base+'/chat/completions', {
       method:'POST',
       redirect:'error',
       headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
       body:JSON.stringify({
         model, response_format:{type:'json_object'},
-        messages:[
-          {role:'system',content:template+'\nStage: '+stage+'\nSchema: '+JSON.stringify(schema)},
-          {role:'user',content:JSON.stringify({input,repair})}
-        ],
+        messages,
         ...(deepseek ? {stream:false, max_tokens:8192} : {})
       }),
       signal:AbortSignal.timeout(deepseek ? 90000 : 45000)
@@ -36,15 +43,18 @@ export class RemoteLLM implements LLMProvider {
       if (response.status < 500) throw new ProviderConfigError(message);
       throw new Error(message);
     }
-    const choice = (await response.json()).choices?.[0];
+    return parseChoice((await response.json()).choices?.[0]);
+  }
+}
+
+function parseChoice(choice?: {finish_reason?:string; message?:{content?:unknown}}) {
     const content = choice?.message?.content;
     if (choice?.finish_reason === 'length') throw new Error('Return shorter, complete JSON');
     if (typeof content !== 'string' || !content.trim()) throw new Error('Empty JSON response');
     try { return JSON.parse(content); }
     catch { throw new Error('Return one valid JSON object without Markdown'); }
-  }
 }
-export async function structured<T>(provider:LLMProvider,stage:keyof typeof schemas,input:unknown){let error='';for(let i=0;i<2;i++){try{return validate<T>(schemas[stage],await provider.generate(stage,input,schemas[stage],error));}catch(e){if(e instanceof ProviderConfigError)throw e;error=String(e);}}throw new Error(error);}
+export async function structured<T>(provider:LLMProvider,stage:keyof typeof schemas,input:unknown){let error='';for(let i=0;i<2;i++){try{return validate<T>(schemas[stage],await provider.generate(stage,input,schemas[stage],error));}catch(e){if(e instanceof ProviderConfigError || e instanceof BudgetBlocked || e instanceof ParateraError)throw e;error=String(e);}}throw new Error(error);}
 export class MockLLM implements LLMProvider {async generate(_stage:keyof typeof schemas,input:unknown){return input;}}
 export class MockImage implements ImageProvider {
  async generate(scene:string,index:number,style:string,context?:ImageContext){return renderComicArt(scene,index,style,context);}

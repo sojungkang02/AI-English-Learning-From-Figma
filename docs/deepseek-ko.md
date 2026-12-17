@@ -1,3 +1,5 @@
+> 학교에서 발급한 Paratera 키는 [학교 API 전용 안내](paratera-ko.md)를 따르세요.
+
 # ComicLingo에서 DeepSeek로 첫 만화 만들기
 
 키를 받기 전에는 아무것도 바꾸지 않아도 됩니다. 기본 설정은 mock과 local입니다.

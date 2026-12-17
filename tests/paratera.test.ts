@@ -1,0 +1,175 @@
+import { DatabaseSync } from "node:sqlite";
+import { readFileSync } from "node:fs";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { generateComic, createLocalStory } from "../lib/generation";
+import { parateraChat } from "../lib/paratera";
+
+const input = {
+  difficulty: "B2",
+  genre: "日常",
+  style: "像素",
+  idea: "海洋保护",
+};
+const request = () => parateraChat("script", []);
+let db: DatabaseSync;
+const ai = vi.fn<() => Promise<Response>>();
+function reply(
+  value: unknown,
+  usage: unknown = { prompt_tokens: 100, completion_tokens: 50 },
+) {
+  return Response.json({
+    usage,
+    choices: [{ message: { content: JSON.stringify(value) } }],
+  });
+}
+function calls() {
+  return db.prepare("SELECT * FROM paratera_calls ORDER BY rowid").all();
+}
+beforeEach(() => {
+  db = new DatabaseSync(":memory:");
+  db.exec(readFileSync("docs/paratera-budget.sql", "utf8"));
+  vi.stubEnv("LLM_PROVIDER", "paratera");
+  vi.stubEnv("PARATERA_API_KEY", "school-test");
+  vi.stubEnv("AI_LEDGER_URL", "https://demo.turso.io");
+  vi.stubEnv("AI_LEDGER_TOKEN", "ledger-test");
+  ai.mockReset().mockImplementation(async () => reply({}));
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string, opts: RequestInit) => {
+      if (url === "https://llmapi.paratera.com/v1/chat/completions")
+        return ai();
+      const { sql, args } = JSON.parse(String(opts.body)).requests[0].stmt;
+      const result = db
+        .prepare(sql)
+        .all(
+          ...args.map((a: { type: string; value: string }) =>
+            a.type === "integer" ? Number(a.value) : (a.value ?? null),
+          ),
+        );
+      const rows = result.map((row) => [{ type: "text", value: row.id }]);
+      return Response.json({ results: [{ response: { result: { rows } } }] });
+    }),
+  );
+});
+afterEach(() => {
+  db.close();
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
+
+it.each(["IELTS", "TOEFL"] as const)(
+  "reserves and settles all %s stages, including repair",
+  async (exam) => {
+    const { goals, title, characters, panels, knowledge, questions } =
+      createLocalStory(input, 1);
+    for (const result of [
+      {},
+      { safe: true, reason: "", rewritten: "" },
+      { goals },
+      { title, characters, panels },
+      { knowledge },
+      { questions },
+    ])
+      ai.mockResolvedValueOnce(reply(result));
+    const comic = await generateComic({ ...input, exam });
+    expect(comic.mode).toBe("remote");
+    expect(comic.imageMode).toBe("local");
+    expect(comic.panels).toHaveLength(6);
+    expect(comic.questions.length).toBe(4 * comic.knowledge.length);
+    expect(calls().map((c) => c.stage)).toEqual([
+      "moderation",
+      "moderation",
+      "goals",
+      "script",
+      "knowledge",
+      "quiz",
+    ]);
+    for (const c of calls())
+      expect(c).toMatchObject({
+        input_tokens: 100,
+        output_tokens: 50,
+        held_micro_cny: 600,
+        status: "reported",
+      });
+    for (const [url, opts] of vi.mocked(fetch).mock.calls) {
+      const ledger = url === "https://demo.turso.io/v2/pipeline";
+      expect(opts?.redirect).toBe("error");
+      expect(opts?.headers).toMatchObject({
+        Authorization: ledger ? "Bearer ledger-test" : "Bearer school-test",
+      });
+      if (ledger) expect(String(opts?.body)).not.toContain(input.idea);
+      else
+        expect(JSON.parse(String(opts?.body))).toMatchObject({
+          model: "DeepSeek-V4.1-Flash",
+          stream: false,
+          max_tokens: 8192,
+          response_format: { type: "json_object" },
+        });
+    }
+  },
+);
+it("admits only one concurrent reservation and falls back locally at the cap", async () => {
+  db.exec(
+    "INSERT INTO paratera_calls(id,model,stage,held_micro_cny) VALUES('prior','m','s',19900000)",
+  );
+  ai.mockImplementation(async () => reply({}, null));
+  const results = await Promise.allSettled([request(), request()]);
+  expect(results.filter((x) => x.status === "fulfilled")).toHaveLength(1);
+  expect(calls()[1]).toMatchObject({ status: "unknown", input_tokens: null });
+  expect(Number(calls()[1].held_micro_cny)).toBeGreaterThan(65536);
+  expect((await generateComic(input)).mode).toBe("local");
+  expect(ai).toHaveBeenCalledTimes(1);
+});
+it("fails closed without a ledger or after a lost settlement", async () => {
+  db.exec("DROP TABLE paratera_calls");
+  expect((await generateComic(input)).mode).toBe("local");
+  expect(ai).not.toHaveBeenCalled();
+  db.exec(readFileSync("docs/paratera-budget.sql", "utf8"));
+  db.exec(
+    "CREATE TRIGGER lost BEFORE UPDATE ON paratera_calls BEGIN SELECT RAISE(ABORT,'offline'); END",
+  );
+  expect((await generateComic(input)).mode).toBe("local");
+  expect(calls()[0].status).toBe("reserved");
+  expect(ai).toHaveBeenCalledTimes(1);
+});
+it("retains unknown charges and never repeats a failed request or forwards private errors", async () => {
+  ai.mockRejectedValueOnce(new Error("private")).mockResolvedValueOnce(
+    new Response("private", { status: 401 }),
+  );
+  await expect(generateComic(input)).rejects.toThrow(
+    /^Paratera 请求失败 网络超时$/,
+  );
+  await expect(generateComic(input)).rejects.toThrow(/^Paratera 请求失败 401$/);
+  expect(ai).toHaveBeenCalledTimes(2);
+  for (const c of calls()) expect(c.held_micro_cny).toBeGreaterThan(65536);
+});
+it("cannot bypass the budget using the old remote configuration", async () => {
+  vi.stubEnv("LLM_PROVIDER", "remote");
+  vi.stubEnv("LLM_BASE_URL", "https://llmapi.paratera.com/v1");
+  vi.stubEnv("LLM_API_KEY", "test");
+  await expect(generateComic(input)).rejects.toThrow("paratera");
+  expect(fetch).not.toHaveBeenCalled();
+});
+
+it("allows exactly the remaining estimate and blocks the next attempt", async () => {
+  ai.mockImplementation(async () => reply({}, null));
+  await request();
+  const hold = Number(calls()[0].held_micro_cny);
+  db.prepare("UPDATE paratera_calls SET held_micro_cny=?").run(
+    20_000_000 - hold,
+  );
+  await request();
+  expect(calls().reduce((n, r) => n + Number(r.held_micro_cny), 0)).toBe(
+    20_000_000,
+  );
+  await expect(request()).rejects.toThrow("预算不足");
+  expect(ai).toHaveBeenCalledTimes(2);
+});
+
+it("does not need any school credentials for mock mode", async () => {
+  vi.stubEnv("PARATERA_API_KEY", "");
+  vi.stubEnv("AI_LEDGER_TOKEN", "");
+  vi.stubEnv("LLM_PROVIDER", "mock");
+  expect((await generateComic(input)).mode).toBe("local");
+  expect(fetch).not.toHaveBeenCalled();
+});
