@@ -1,5 +1,5 @@
 import sharp from "sharp";
-import { parateraImage } from "./paratera";
+import { BudgetBlocked, parateraImage } from "./paratera";
 import type { ImageContext } from "./comic-art";
 import type { ImageProvider } from "./providers";
 
@@ -38,12 +38,15 @@ export class ParateraImage implements ImageProvider {
     if (this.stopped) throw new Error("图片生成已暂停");
     let step = "request";
     try {
+      const shot = ["全景交代环境","特写关键物体","侧面近景观察","俯视中景","低角度动作","远景收尾"][index];
+      const pet = context?.cast?.pet;
+      const cast = pet ? [pet.species, pet.outfitDescription,
+        ...context.cast!.additional.map(c => c.appearance)].join(" ") : context?.characters.join("; ");
+      // Keep action and framing ahead of any repeated character descriptions.
       const prompt = [
-        "青少年英语学习漫画，单幅全彩插画，不分格，不要文字、对话框或水印。保持角色外形、服装和配色一致。",
-        "固定画风：16-bit pixel art，精致复古像素游戏场景，清晰方形像素、深棕轮廓、阶梯式明暗，暖奶油色、橙色、薄荷绿。禁止写实、3D、平滑渐变、抗锯齿。横向构图，所有角色和关键动作放在画面中央横向区域。",
-        context?.cast ? "主角：" + JSON.stringify(context.cast) : "",
-        "角色：" + context?.characters.join("；"),
-        "第" + (index + 1) + "幕：" + scene,
+        "16-bit pixel art，复古像素游戏，清晰像素块，深棕描边，暖橙和薄荷绿。单幅横向儿童漫画，无文字无边框。",
+        shot + "：" + scene.split(" Pet expression:")[0].slice(0,260),
+        "角色：" + (cast || "").slice(0,120),
       ].join("\n");
       const image = await parateraImage(prompt);
       step = "download";
@@ -54,12 +57,13 @@ export class ParateraImage implements ImageProvider {
       const raster = sharp(bytes, { limitInputPixels: 5000000 });
       const { format } = await raster.metadata();
       if (!["png", "jpeg", "webp"].includes(format)) throw new Error("图片格式异常");
-      const output = await raster.resize(512, 288, { fit: "cover", kernel: "nearest" })
+      const grid = await raster.resize(256, 144, { fit: "cover", kernel: "nearest" })
         .png({ palette: true, colours: 192, dither: 0 }).toBuffer();
+      const output = await sharp(grid).resize(512,288,{kernel:"nearest"}).png().toBuffer();
       return "data:image/png;base64," + output.toString("base64");
-    } catch {
+    } catch (error) {
       this.stopped = true;
-      console.warn("[ComicLingo] Paratera image unavailable, using local artwork", step);
+      console.warn("[ComicLingo] Paratera image unavailable, using local artwork", step, error instanceof BudgetBlocked ? "BUDGET" : error instanceof Error && error.name==="TimeoutError" ? "TIMEOUT" : "FAILED");
       throw new Error("已切换本地插画");
     }
   }

@@ -4536,3 +4536,20 @@ footer > .pixel-type {
 .comic-artwork > img[src^="data:image/png;base64,"] {
   image-rendering: pixelated;
 }
+
+/* Reframe the companion alongside the local pixel backgrounds. */
+.comic-grid .comic-panel .comic-artwork > img[src^="data:image/png"] + .generated-comic-pet {
+  width: 16%;
+  left: 61%;
+  bottom: 13%;
+  image-rendering: pixelated;
+}
+.comic-grid .comic-panel:nth-child(2n) .comic-artwork > img[src^="data:image/png"] + .generated-comic-pet {
+  left: 72%;
+  width: 20%;
+  transform: scaleX(-1);
+}
+.comic-grid .comic-panel:nth-child(3n) .comic-artwork > img[src^="data:image/png"] + .generated-comic-pet {
+  left: 48%;
+  bottom: 8%;
+}

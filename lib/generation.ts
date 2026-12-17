@@ -82,6 +82,9 @@ async function generateWithProvider(input:GenerateInput,options:GenerationOption
  const wantsRemoteImages=schoolImages || (!school&&process.env.IMAGE_PROVIDER==='remote'&&!input.lowCost);
  if(wantsRemoteImages&&!schoolImages&&!process.env.IMAGE_API_KEY&&!process.env.LLM_API_KEY)throw new Error('请在服务器环境变量中设置 IMAGE_API_KEY 后启用 AI 作画');
  const images:ImageProvider=schoolImages?new ParateraImage():wantsRemoteImages?new RemoteImage():new MockImage();let imageFallbacks=0;
+ const coast=schoolImages && input.cast?.pet.species==='capybara' &&
+   /海洋|海滩|沙滩|beach|coast|ocean|海岸|바다|해양/i.test([input.idea,...script.panels.map(p=>p.scene)].join(' ')) &&
+   /污染|垃圾|塑料|pollut|litter|plastic|trash|오염/i.test([input.idea,...script.panels.map(p=>p.dialogue)].join(' '));
  // Bounded concurrency avoids holding six image requests at once on a small demo instance.
  for(let offset=0;offset<script.panels.length;){
   const batch=script.panels.slice(offset,offset+(schoolImages && offset===0 ? 1 : 2));
@@ -90,8 +93,13 @@ async function generateWithProvider(input:GenerateInput,options:GenerationOption
   const key=createHash('sha256').update(JSON.stringify({scene:p.scene,style:input.style,provider:schoolImages?'paratera':wantsRemoteImages?'remote':'local',characters:script.characters,variation})).digest('hex');
   let src=imageCache.get(key);for(let attempt=0;!src&&attempt<(schoolImages?1:2);attempt++){try{src=await images.generate(p.scene,i,input.style,imageContext);}catch{}}
   const fallback=!src; if(!src){imageFallbacks++;src=await new MockImage().generate(p.scene,i,input.style,imageContext);}p.image=src;p.cast=input.cast;p.artMode=src.startsWith('data:image/png')?'remote':'local';
+  if(schoolImages && fallback){
+    if(coast){ p.image='/artwork/coast.png'; p.artMode='coast-'+i; }
+    else p.image=await pixelFallback(src,i);
+    return;
+  }
   // Bounded cache; comics themselves remain persisted in SQLite.
-  if(schoolImages && fallback)return;
+
   if(imageCache.size>=72)imageCache.delete(imageCache.keys().next().value!);imageCache.set(key,src);
  }));offset+=batch.length;}
  return {id:crypto.randomUUID(),...script,knowledge:extracted.knowledge,questions:quiz.questions,goals:goals.goals,mode:useRemote?'remote':'local',moderated:!moderation.safe||!audit.safe,difficulty:input.difficulty,imageMode:schoolImages && imageFallbacks===6?'local':wantsRemoteImages?(imageFallbacks?'mixed':'remote'):'local',imageFallbacks,generationVersion:GENERATION_VERSION,topic:local.topic.label,idea:safeInput.idea,genre:input.genre,style:input.style,cast:input.cast};
@@ -117,4 +125,16 @@ function alignTargets(panels: Panel[], knowledge: Knowledge[]) {
     k.context = selected[0].dialogue;
   }
   panels.forEach((panel, i) => { panel.targets = targets[i]; });
+}
+
+async function pixelFallback(src:string, index:number) {
+  if(!src.startsWith('data:image/svg+xml;base64,')) return src;
+  const sharp=(await import('sharp')).default;
+  const svg=Buffer.from(src.split(',')[1],'base64').toString().replace(/<text .*?<\/text>/g,'');
+  const width=[768,520,400,680,480,760][index];
+  const height=Math.round(width*9/16);
+  const raster=await sharp(Buffer.from(svg)).extract({left:[16,50,18,90,25,22][index],
+    top:Math.min(449-height,Math.round(260-height/2)),width,height})
+    .resize(240,135).png({palette:true,colours:64,dither:0}).toBuffer();
+  return 'data:image/png;base64,'+raster.toString('base64');
 }

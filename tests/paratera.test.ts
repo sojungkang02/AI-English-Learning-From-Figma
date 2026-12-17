@@ -259,3 +259,20 @@ it("blocks images before exceeding the shared ledger", async () => {
   await expect(parateraImage("test")).rejects.toThrow("预算不足");
   expect(ai).not.toHaveBeenCalled();
 });
+
+it("uses six separate coastal illustrations on failure without retrying or claiming AI success", async () => {
+  vi.stubEnv("IMAGE_PROVIDER","paratera");
+  const story = {...input,idea:"海洋污染",cast:{
+    pet:{name:"慢慢",species:"capybara",equipped:[]},additional:[],
+  }};
+  const { goals, title, panels, knowledge, questions } = createLocalStory(story,1);
+  for(const panel of panels) panel.scene = "慢慢 " + panel.scene;
+  for(const value of [{safe:true,reason:"",rewritten:""},{goals},
+    {title,characters:["慢慢","Maya"],panels},{knowledge},{questions}])
+    ai.mockResolvedValueOnce(reply(value));
+  ai.mockResolvedValueOnce(new Response("private",{status:503}));
+  const comic = await generateComic(story);
+  expect(comic.imageFallbacks).toBe(6);
+  expect(comic.panels.map(p=>p.artMode)).toEqual([0,1,2,3,4,5].map(i=>"coast-"+i));
+  expect(ai).toHaveBeenCalledTimes(6);
+});

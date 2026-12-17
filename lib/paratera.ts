@@ -182,13 +182,22 @@ export async function parateraImage(prompt: string) {
   try {
     const response = await fetch("https://llmapi.paratera.com/v1/images/generations", {
       method: "POST", redirect: "error", cache: "no-store",
-      signal: AbortSignal.timeout(60000),
+      signal: AbortSignal.timeout(120000),
       headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
       body: JSON.stringify({ model: imageModel, prompt }),
     });
     status = response.status;
-    if (!response.ok) throw new ParateraError("图片服务请求失败 " + status);
-    const image = (await response.json())?.data?.[0];
+    const payload = await response.json().catch(() => null);
+    if (!response.ok || payload?.error) {
+      console.warn("[ComicLingo] image HTTP", status, authReason(payload?.error));
+      throw new ParateraError("图片服务请求失败 " + status);
+    }
+    const item = payload?.data?.[0] ?? payload?.data?.images?.[0] ?? payload?.images?.[0] ?? payload?.output?.results?.[0] ?? payload?.data ?? payload;
+    const value = typeof item === "string" ? item : item?.url ?? item?.image_url;
+    const image = typeof value === "string" && /^data:image\/(png|jpeg|webp);base64,/.test(value)
+      ? { b64_json: value.split(",")[1] }
+      : { url: value, b64_json: item?.b64_json ?? item?.base64 };
+    if (!image.url && !image.b64_json) console.warn("[ComicLingo] image HTTP",status,"UNEXPECTED_FORMAT");
     if (!image?.url && !image?.b64_json) throw new ParateraError("图片响应格式异常");
     ok = true;
     return image;

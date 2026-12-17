@@ -826,11 +826,11 @@ export default function Page() {
             <>
               <Heading
                 eyebrow={
-                  "YOUR CHAPTER / " + selectedStory.english.toUpperCase()
+                  "YOUR CHAPTER / " + (comic.title || selectedStory.english).toUpperCase()
                 }
                 title="① 读一段漫画，发现一个新词。"
                 description="跟着故事慢慢看。点击橙色单词，发现它的含义与用法。"
-                aside={<Badge tone="mint">{exam} · 英语小冒险</Badge>}
+                aside={<Badge tone="mint">{exam} · {comic.imageFallbacks ? "本地配图 " + comic.imageFallbacks + "/6" : comic.imageMode === "remote" ? "AI 绘图" : "英语小冒险"}</Badge>}
               />
               <Steps step={1} />
               <div className="reader-layout">
@@ -838,7 +838,7 @@ export default function Page() {
                   <div className="comic-grid">
                     {comic.panels.map((p, i) => (
                       <article className="comic-panel" key={p.id}>
-                        {p.artMode === "remote" ? (
+                        {p.artMode === "remote" || p.artMode?.startsWith("coast-") ? (
                           <ComicArtwork panel={p} />
                         ) : p.image ? (
                           <div className="comic-artwork">
@@ -862,7 +862,7 @@ export default function Page() {
                         <div className="panel-copy">
                           <div className="section-heading">
                             <span className="pixel-type">
-                              {i % 2 ? "MAYA" : pet?.name || "COMPANION"}
+                              {p.dialogue.match(/^([^:：]{1,18})[:：]/)?.[1] || (i % 2 ? "MAYA" : pet?.name || "COMPANION")}
                             </span>
                             <div className="panel-tools">
                               <span className="pixel-type">
