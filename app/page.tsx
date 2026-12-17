@@ -175,7 +175,9 @@ async function api(path: string, body?: unknown) {
           body: JSON.stringify(body),
         },
   );
-  const json = await r.json();
+  const json = await r.json().catch(() => null);
+  if (!json || typeof json !== "object")
+    throw new Error("服务器响应异常（HTTP " + r.status + "），请勿重复提交。");
   if (!r.ok) throw new Error(json.error || "暂时无法连接，请重试。");
   return json;
 }
@@ -395,10 +397,28 @@ export default function Page() {
   }
   async function generate(custom:Creation) {
     await task(async () => {
-      const result = await api("adventure/create", {
+      let result = await api("adventure/create", {
         storyId: story,
         ...custom,
+        background: true,
       });
+      if (result.jobId) {
+        const path = "adventure/status?id=" + encodeURIComponent(result.jobId);
+        const deadline = Date.now() + 30 * 60_000;
+        let failures = 0;
+        while (!result.comic) {
+          if (Date.now() > deadline) throw new Error("等待时间过长，请先检查学习记录。");
+          await new Promise(resolve => setTimeout(resolve, 3000));
+          try {
+            result = await api(path);
+            failures = 0;
+          } catch (error) {
+            if (++failures < 4 && (error instanceof TypeError ||
+              (error instanceof Error && error.message.startsWith("服务器响应异常")))) continue;
+            throw error;
+          }
+        }
+      }
       history.replaceState(history.state,"",location.pathname);
       setComic(result.comic);
       setLesson(null);

@@ -14,7 +14,8 @@ import {
   rateRecall,
   progress,
 } from "@/lib/adventure";
-import { NextRequest, NextResponse } from "next/server";
+import { adventureStatus, scheduleAdventure } from "@/lib/adventure-jobs";
+import { after, NextRequest, NextResponse } from "next/server";
 import {
   db,
   row,
@@ -66,7 +67,12 @@ export async function handle(req: NextRequest) {
       result = adventureSession(uid);
     else if(path==="attendance" && req.method==="POST") result=attendance(uid,b.action);
     else if (path === "adventure/create" && req.method === "POST")
-      result = await createAdventure(uid, b);
+      result = b?.background === true && process.env.LLM_PROVIDER === "paratera" &&
+        process.env.IMAGE_PROVIDER === "paratera"
+        ? scheduleAdventure(uid, b, work => after(work))
+        : await createAdventure(uid, b);
+    else if (path === "adventure/status" && req.method === "GET")
+      result = adventureStatus(uid, req.nextUrl.searchParams.get("id") || "");
     else if (path === "adventure/hint" && req.method === "POST")
       result = companionHint(uid, String(b.lessonId));
     else if (path === "adventure/start" && req.method === "POST")

@@ -298,3 +298,21 @@ describe("companion care and absence", () => {
     expect(companion(u).awayDays).toBe(0);
   });
 });
+
+import { scheduleAdventure, adventureStatus } from "../lib/adventure-jobs";
+
+it("polls one generated comic per session without exposing quiz answers", async () => {
+  const uid = user();
+  const queue: (() => Promise<void>)[] = [];
+  const start = () => scheduleAdventure(uid, { idea: "海洋保护" }, work => queue.push(work));
+  const ticket = start();
+  expect(start()).toEqual(ticket);
+  expect(queue).toHaveLength(1);
+  expect(adventureStatus(uid, ticket.jobId)).toEqual(ticket);
+  expect(() => adventureStatus(user(), ticket.jobId)).toThrow();
+  await queue[0]();
+  const result = adventureStatus(uid, ticket.jobId);
+  expect(result.comic?.panels).toHaveLength(6);
+  expect(result.comic).not.toHaveProperty("questions");
+  expect(adventureStatus(uid, ticket.jobId).comic?.id).toBe(result.comic?.id);
+});
