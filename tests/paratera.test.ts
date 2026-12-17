@@ -276,3 +276,22 @@ it("uses six separate coastal illustrations on failure without retrying or claim
   expect(comic.panels.map(p=>p.artMode)).toEqual([0,1,2,3,4,5].map(i=>"coast-"+i));
   expect(ai).toHaveBeenCalledTimes(6);
 });
+
+it("checks one image per ledger, safely categorizes HTTP 400 and never retries", async () => {
+  const { POST, GET } = await import("../app/api/image-check/route");
+  vi.stubEnv("IMAGE_PROVIDER","paratera");
+  vi.stubEnv("PARATERA_IMAGE_CHECK","0");
+  expect(GET().status).toBe(404);
+  vi.stubEnv("PARATERA_IMAGE_CHECK","1");
+  expect(GET().status).toBe(200);
+  const address = "https://example.org/api/image-check";
+  expect((await POST(new Request(address))).status).toBe(403);
+  const run = () => POST(new Request(address,{method:"POST",headers:{host:"example.org",origin:"https://example.org"}}));
+  ai.mockResolvedValueOnce(Response.json({error:{message:"prompt too long private school-test"}},{status:400}));
+  const result = await (await run()).text();
+  expect(result).toContain("HTTP 400 LENGTH");
+  expect(result).not.toContain("private");
+  expect((await run()).status).toBe(409);
+  expect(ai).toHaveBeenCalledTimes(1);
+  expect(calls()[0]).toMatchObject({stage:"image_check",status:"failed",http_status:400});
+});

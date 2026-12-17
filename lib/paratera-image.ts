@@ -50,10 +50,21 @@ export class ParateraImage implements ImageProvider {
       ].join("\n");
       const image = await parateraImage(prompt);
       step = "download";
+      return await renderPixelImage(image, () => { step = "decode"; });
+    } catch (error) {
+      this.stopped = true;
+      console.warn("[ComicLingo] Paratera image unavailable, using local artwork", step, error instanceof BudgetBlocked ? "BUDGET" : error instanceof Error && error.name==="TimeoutError" ? "TIMEOUT" : "FAILED");
+      throw new Error("已切换本地插画");
+    }
+  }
+}
+
+export async function renderPixelImage(image: {url?:string; b64_json?:string}, onDecode = () => {}) {
+
       const bytes = typeof image.b64_json === "string" && image.b64_json.length <= 12_000_000
-        ? Buffer.from(image.b64_json, "base64") : await download(image.url);
+        ? Buffer.from(image.b64_json, "base64") : await download(image.url || "");
       if (bytes.length > maxBytes) throw new Error("图片过大");
-      step = "decode";
+      onDecode();
       const raster = sharp(bytes, { limitInputPixels: 5000000 });
       const { format } = await raster.metadata();
       if (!["png", "jpeg", "webp"].includes(format)) throw new Error("图片格式异常");
@@ -61,10 +72,4 @@ export class ParateraImage implements ImageProvider {
         .png({ palette: true, colours: 192, dither: 0 }).toBuffer();
       const output = await sharp(grid).resize(512,288,{kernel:"nearest"}).png().toBuffer();
       return "data:image/png;base64," + output.toString("base64");
-    } catch (error) {
-      this.stopped = true;
-      console.warn("[ComicLingo] Paratera image unavailable, using local artwork", step, error instanceof BudgetBlocked ? "BUDGET" : error instanceof Error && error.name==="TimeoutError" ? "TIMEOUT" : "FAILED");
-      throw new Error("已切换本地插画");
-    }
-  }
 }

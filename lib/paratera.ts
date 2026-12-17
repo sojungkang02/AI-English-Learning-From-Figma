@@ -155,8 +155,7 @@ function authReason(error: unknown): string {
   return "UNKNOWN";
 }
 
-async function reserveCall(model: string, stage: string, reserve: number) {
-  const id = randomUUID();
+async function reserveCall(model: string, stage: string, reserve: number, id: string = randomUUID()) {
   // Single conditional write serializes competing reservations across instances.
   const rows = await execute(
     `INSERT INTO paratera_calls(id,model,stage,held_micro_cny)
@@ -172,11 +171,35 @@ async function reserveCall(model: string, stage: string, reserve: number) {
 
 export const imageModel = "GLM-CogView3-Flash";
 
-export async function parateraImage(prompt: string) {
+function imageReason(payload: any) {
+  const error = payload?.error ?? payload;
+  const auth = authReason(error);
+  if (auth !== "UNKNOWN") return auth;
+  const text = [error, error?.message, error?.code, error?.param, error?.type, payload?.detail, payload?.msg]
+    .filter(v => typeof v === "string").join(" ").toLowerCase().replace(/_/g," ");
+  if (/insufficient|balance|quota|余额|欠费|额度/.test(text)) return "QUOTA";
+  if (/content filter|sensitive|safety|moderation|敏感|审核/.test(text)) return "CONTENT";
+  if (/invalid model|model not found|unsupported model|model group|model does not exist|no available model|模型不存在|模型不可用/.test(text)) return "MODEL";
+  if (/too long|max length|maximum length|too many tokens|长度|超长/.test(text)) return "LENGTH";
+  if (/resolution|size|尺寸|分辨率/.test(text)) return "SIZE";
+  if (/prompt|提示词/.test(text)) return "PROMPT";
+  if (/invalid parameter|missing required|unsupported param|参数/.test(text)) return "PARAMETER";
+  return "UNKNOWN";
+}
+
+export function checkImageOnce() {
+  return requestImage("像素画，一只水豚在海边捡起塑料瓶，蓝天白云，横构图，无文字。", "pixel-check-v1");
+}
+
+export function parateraImage(prompt: string) {
+  return requestImage(prompt);
+}
+
+async function requestImage(prompt: string, checkId?: string) {
   const key = process.env.PARATERA_API_KEY?.trim();
   if (!key) throw new ParateraError("缺少图片服务密钥");
   // School lists Flash as free. Hold a conservative test allowance, not a bill.
-  const id = await reserveCall(imageModel, "image", 200_000);
+  const id = await reserveCall(imageModel, checkId ? "image_check" : "image", 200_000, checkId);
   let status = 0;
   let ok = false;
   try {
@@ -189,8 +212,9 @@ export async function parateraImage(prompt: string) {
     status = response.status;
     const payload = await response.json().catch(() => null);
     if (!response.ok || payload?.error) {
-      console.warn("[ComicLingo] image HTTP", status, authReason(payload?.error));
-      throw new ParateraError("图片服务请求失败 " + status);
+      const reason = imageReason(payload);
+      console.warn("[ComicLingo] image HTTP", status, reason);
+      throw new ParateraError("HTTP " + status + " " + reason);
     }
     const item = payload?.data?.[0] ?? payload?.data?.images?.[0] ?? payload?.images?.[0] ?? payload?.output?.results?.[0] ?? payload?.data ?? payload;
     const value = typeof item === "string" ? item : item?.url ?? item?.image_url;
