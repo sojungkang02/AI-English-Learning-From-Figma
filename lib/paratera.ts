@@ -83,17 +83,7 @@ export async function parateraChat(
   // School rate card: 2 CNY/M input, 8 CNY/M output. Ignore cache discounts.
   // Bytes plus framing allowance are a conservative estimate, not a billing guarantee.
   const reserve = (bytes + 4096) * 2 + maxOutput * 8;
-  const id = randomUUID();
-  // Single conditional write serializes competing reservations across instances.
-  const rows = await execute(
-    `INSERT INTO paratera_calls(id,model,stage,held_micro_cny)
-    SELECT ?,?,?,? WHERE (SELECT COALESCE(SUM(held_micro_cny),0) FROM paratera_calls)
-    <= ? RETURNING id`,
-    [id, model, stage, reserve, limit - reserve],
-  );
-  if (rows.length !== 1 || rows[0][0].value !== id)
-    throw new BudgetBlocked("测试预算不足，已暂停付费请求");
-
+  const id = await reserveCall(model, stage, reserve);
   let status = 0;
   let data;
   try {
@@ -163,4 +153,50 @@ function authReason(error: unknown): string {
   if (/missing api key|no api key provided|missing authorization/.test(detail))
     return "KEY_MISSING";
   return "UNKNOWN";
+}
+
+async function reserveCall(model: string, stage: string, reserve: number) {
+  const id = randomUUID();
+  // Single conditional write serializes competing reservations across instances.
+  const rows = await execute(
+    `INSERT INTO paratera_calls(id,model,stage,held_micro_cny)
+    SELECT ?,?,?,? WHERE (SELECT COALESCE(SUM(held_micro_cny),0) FROM paratera_calls)
+    <= ? RETURNING id`,
+    [id, model, stage, reserve, limit - reserve],
+  );
+  if (rows.length !== 1 || rows[0][0].value !== id)
+    throw new BudgetBlocked("测试预算不足，已暂停付费请求");
+
+  return id;
+}
+
+export const imageModel = "GLM-CogView3-Flash";
+
+export async function parateraImage(prompt: string) {
+  const key = process.env.PARATERA_API_KEY?.trim();
+  if (!key) throw new ParateraError("缺少图片服务密钥");
+  // School lists Flash as free. Hold a conservative test allowance, not a bill.
+  const id = await reserveCall(imageModel, "image", 200_000);
+  let status = 0;
+  let ok = false;
+  try {
+    const response = await fetch("https://llmapi.paratera.com/v1/images/generations", {
+      method: "POST", redirect: "error", cache: "no-store",
+      signal: AbortSignal.timeout(60000),
+      headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
+      body: JSON.stringify({ model: imageModel, prompt }),
+    });
+    status = response.status;
+    if (!response.ok) throw new ParateraError("图片服务请求失败 " + status);
+    const image = (await response.json())?.data?.[0];
+    if (!image?.url && !image?.b64_json) throw new ParateraError("图片响应格式异常");
+    ok = true;
+    return image;
+  } finally {
+    const saved = await execute(
+      "UPDATE paratera_calls SET status=?,http_status=? WHERE id=? AND status='reserved' RETURNING id",
+      [ok ? "unknown" : "failed", status || null, id],
+    );
+    if (saved.length !== 1) throw new BudgetBlocked(unavailable);
+  }
 }

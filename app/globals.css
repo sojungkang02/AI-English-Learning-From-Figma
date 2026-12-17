@@ -4532,3 +4532,7 @@ footer > .pixel-type {
 .room-scene .books{position:absolute;right:9%;top:16%;font-size:clamp(14px,3vw,34px);width:12%}
 @media(max-width:900px){.week{grid-template-columns:1fr}.rewards{grid-template-columns:repeat(2,minmax(0,1fr))}.rewards .button{padding:8px;font-size:13px}}
 .lesson #practice {margin-top:0;outline:none}
+
+.comic-artwork > img[src^="data:image/png;base64,"] {
+  image-rendering: pixelated;
+}

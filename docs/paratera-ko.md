@@ -34,7 +34,7 @@ Render → New → Web Service에서 기존 저장소와 `feature/paratera-budge
 1. mock에서 사이트를 확인한 뒤 LLM_PROVIDER를 paratera로 바꾸고 저장 및 재배포합니다.
 2. Live 표시 후 主题学习 → 生成学习内容에서 TOEFL, 中高级, 5개 단어, 海洋污染을 골라 한 번만 생성합니다. 기존 주제 카드는 API 테스트에 해당하지 않습니다.
 3. Render Logs에서 `[ComicLingo] Paratera text validated: 6 panels`를 확인하고 영어 대사, 중국어 번역, 6컷과 开始四步练习를 확인합니다. `Paratera blocked`는 예산 부족 또는 기록 불가로 로컬 생성한 경우입니다. 화면에 만화가 보이는 것만으로 실연결을 판단할 수 없습니다.
-4. Turso SQL 콘솔에서 아래 조회를 실행하고 학교의 账单明细와 대조합니다. 기본 5회, 형식 재시도 포함 최대 10회입니다. 테스트가 끝나면 mock으로 돌리고 재배포합니다.
+4. Turso SQL 콘솔에서 아래 조회를 실행하고 학교의 账单明细와 대조합니다. 텍스트 호출은 기본 5회, 형식 재시도 포함 최대 10회입니다. 테스트가 끝나면 mock으로 돌리고 재배포합니다.
 
 ```sql
 SELECT status, COUNT(*) AS attempts, SUM(input_tokens) AS input_tokens,
@@ -50,3 +50,16 @@ FROM paratera_calls;
 - reported는 응답에 토큰 수가 있는 경우입니다. unknown은 사용량을 확정하지 못한 경우, failed는 실패, reserved는 진행 중이거나 정산을 기록하지 못한 경우입니다. 사용량을 모르면 예약액을 유지합니다. 호출 수는 발송 직전 예약한 시도 기준이며 실제 과금 횟수와 다를 수 있습니다.
 - 학교가 보고한 사용량, 숨은 추론 토큰, 단가 변경, 추가 요금, 다른 앱의 사용 등으로 실제 청구액이 달라질 수 있습니다. 이 기능은 공급자의 결제 한도를 보장하지 않습니다.
 - 401은 키, 403은 모델 권한 및 교외 접근, 400은 JSON 출력 옵션과 토큰 한도, 404는 주소 및 모델명, 429는 요청 한도를 확인하세요. 오류가 계속되면 반복 호출하지 말고 mock으로 돌아가세요.
+
+## 테스트 사이트에서 픽셀 만화 켜기
+
+LLM_PROVIDER=paratera 상태에서 IMAGE_PROVIDER만 paratera로 변경하고 저장 후 배포합니다. 같은 PARATERA_API_KEY와 Turso 테이블을 사용합니다. local로 복구하면 기존 그림을 씁니다. 미리 만든 주제 학습 만화는 그대로 유지됩니다.
+
+生成学习内容에서 새 이야기 한 편을 만드세요. 첫 컷 성공 후 최대 두 컷씩 처리하며 한 편에 이미지 요청 최대 6회를 추가합니다. GLM-CogView3-Flash는 제공된 학교 표에서 무료입니다. 실제 청구액을 응답으로 확인할 수 없어 테스트 예산에서 요청당 0.20위안을 보수적으로 차감하고 유지합니다. 6회면 1.20위안입니다. 실패해도 유지되며 학교 청구 금액은 账单明细에서 확인합니다.
+
+이미지 API의 기본 응답을 data[0].url 또는 data[0].b64_json으로 가정합니다. 신뢰한 HTTPS 호스트만 내려받아 512×288 픽셀 PNG로 저장합니다. 오류가 나면 진행 중인 요청 외에 추가 호출을 중단하고 로컬 그림으로 대체합니다. Render 로그의 request, download, decode로 실패 단계를 확인합니다. HTTP 200도 이미지 다운로드 성공을 보장하지 않습니다.
+
+```sql
+SELECT created_at, model, status, http_status, held_micro_cny/1000000.0 AS held_cny
+FROM paratera_calls WHERE stage='image' ORDER BY rowid DESC LIMIT 6;
+```

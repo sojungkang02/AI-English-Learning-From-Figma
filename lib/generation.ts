@@ -1,3 +1,4 @@
+import {ParateraImage} from './paratera-image';
 import {BudgetBlocked} from './paratera';
 import {scenePetState,type PetSceneState,type PetEmotion,type PetAction} from './pet-state';
 import {createHash,randomInt} from 'node:crypto';
@@ -77,19 +78,23 @@ async function generateWithProvider(input:GenerateInput,options:GenerationOption
  if(options.recentDialogues?.includes(script.panels.map(p=>p.dialogue).join('\n')))throw new Error('生成内容与最近的故事重复，请重新生成');
  if(deepseek) console.info('[ComicLingo] DeepSeek text validated: 6 panels, '+extracted.knowledge.length+' words, '+quiz.questions.length+' questions');
  if(school) console.info('[ComicLingo] Paratera text validated: 6 panels');
- const wantsRemoteImages=!school&&process.env.IMAGE_PROVIDER==='remote'&&!input.lowCost;
- if(wantsRemoteImages&&!process.env.IMAGE_API_KEY&&!process.env.LLM_API_KEY)throw new Error('请在服务器环境变量中设置 IMAGE_API_KEY 后启用 AI 作画');
- const images:ImageProvider=wantsRemoteImages?new RemoteImage():new MockImage();let imageFallbacks=0;
+ const schoolImages=school && process.env.IMAGE_PROVIDER==='paratera' && !input.lowCost;
+ const wantsRemoteImages=schoolImages || (!school&&process.env.IMAGE_PROVIDER==='remote'&&!input.lowCost);
+ if(wantsRemoteImages&&!schoolImages&&!process.env.IMAGE_API_KEY&&!process.env.LLM_API_KEY)throw new Error('请在服务器环境变量中设置 IMAGE_API_KEY 后启用 AI 作画');
+ const images:ImageProvider=schoolImages?new ParateraImage():wantsRemoteImages?new RemoteImage():new MockImage();let imageFallbacks=0;
  // Bounded concurrency avoids holding six image requests at once on a small demo instance.
- for(let offset=0;offset<script.panels.length;offset+=2){await Promise.all(script.panels.slice(offset,offset+2).map(async(p,j)=>{
+ for(let offset=0;offset<script.panels.length;){
+  const batch=script.panels.slice(offset,offset+(schoolImages && offset===0 ? 1 : 2));
+  await Promise.all(batch.map(async(p,j)=>{
   const i=offset+j;const derived=scenePetState(p.dialogue,i);p.petState={emotion:p.emotion||derived.emotion,action:p.action||derived.action};p.scene+=` Pet expression: ${p.petState.emotion}; pet action: ${p.petState.action}.`;const imageContext={idea:safeInput.idea,genre:input.genre,characters:script.characters,variation,theme:useRemote?undefined:local.topic.id,cast:input.cast,petState:p.petState};
-  const key=createHash('sha256').update(JSON.stringify({scene:p.scene,style:input.style,provider:wantsRemoteImages?'remote':'local',characters:script.characters,variation})).digest('hex');
-  let src=imageCache.get(key);for(let attempt=0;!src&&attempt<2;attempt++){try{src=await images.generate(p.scene,i,input.style,imageContext);}catch{}}
-  if(!src){imageFallbacks++;src=await new MockImage().generate(p.scene,i,input.style,imageContext);}p.image=src;p.cast=input.cast;p.artMode=src.startsWith('data:image/png')?'remote':'local';
+  const key=createHash('sha256').update(JSON.stringify({scene:p.scene,style:input.style,provider:schoolImages?'paratera':wantsRemoteImages?'remote':'local',characters:script.characters,variation})).digest('hex');
+  let src=imageCache.get(key);for(let attempt=0;!src&&attempt<(schoolImages?1:2);attempt++){try{src=await images.generate(p.scene,i,input.style,imageContext);}catch{}}
+  const fallback=!src; if(!src){imageFallbacks++;src=await new MockImage().generate(p.scene,i,input.style,imageContext);}p.image=src;p.cast=input.cast;p.artMode=src.startsWith('data:image/png')?'remote':'local';
   // Bounded cache; comics themselves remain persisted in SQLite.
+  if(schoolImages && fallback)return;
   if(imageCache.size>=72)imageCache.delete(imageCache.keys().next().value!);imageCache.set(key,src);
- }));}
- return {id:crypto.randomUUID(),...script,knowledge:extracted.knowledge,questions:quiz.questions,goals:goals.goals,mode:useRemote?'remote':'local',moderated:!moderation.safe||!audit.safe,difficulty:input.difficulty,imageMode:wantsRemoteImages?(imageFallbacks?'mixed':'remote'):'local',imageFallbacks,generationVersion:GENERATION_VERSION,topic:local.topic.label,idea:safeInput.idea,genre:input.genre,style:input.style,cast:input.cast};
+ }));offset+=batch.length;}
+ return {id:crypto.randomUUID(),...script,knowledge:extracted.knowledge,questions:quiz.questions,goals:goals.goals,mode:useRemote?'remote':'local',moderated:!moderation.safe||!audit.safe,difficulty:input.difficulty,imageMode:schoolImages && imageFallbacks===6?'local':wantsRemoteImages?(imageFallbacks?'mixed':'remote'):'local',imageFallbacks,generationVersion:GENERATION_VERSION,topic:local.topic.label,idea:safeInput.idea,genre:input.genre,style:input.style,cast:input.cast};
 }
 
 // Separate generation stages can disagree on panel IDs. Anchor each card to

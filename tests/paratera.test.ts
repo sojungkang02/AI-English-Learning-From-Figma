@@ -1,3 +1,5 @@
+import sharp from "sharp";
+import { parateraImage } from "../lib/paratera";
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -36,6 +38,7 @@ beforeEach(() => {
   vi.stubGlobal(
     "fetch",
     vi.fn(async (url: string, opts: RequestInit) => {
+      if (url === "https://llmapi.paratera.com/v1/images/generations") return ai();
       if (url === "https://llmapi.paratera.com/v1/chat/completions")
         return ai();
       const { sql, args } = JSON.parse(String(opts.body)).requests[0].stmt;
@@ -211,4 +214,48 @@ it.each([true, false])("aligns dialogue before quiz, missing word = %s", async m
       expect(comic.panels.some(p => p.targets.includes(k.id) && p.dialogue === k.context)).toBe(true);
     expect(ai).toHaveBeenCalledTimes(5);
   }
+});
+
+it.each(["base64", "url", "blocked"])("generates scoped pixel artwork: %s", async mode => {
+  vi.stubEnv("IMAGE_PROVIDER", "paratera");
+  const { goals, title, characters, panels, knowledge, questions } = createLocalStory(input, 1);
+  for (const value of [{ safe: true, reason: "", rewritten: "" }, { goals },
+    { title, characters, panels }, { knowledge }, { questions }])
+    ai.mockResolvedValueOnce(reply(value));
+  const bytes = await sharp({create:{width:64,height:64,channels:3,background:"orange"}}).jpeg().toBuffer();
+  const url = mode === "blocked" ? "https://localhost/secret" : "https://cdn.bigmodel.cn/test";
+  const original = fetch;
+  const download = vi.fn(async (_url: URL, opts?: RequestInit) => {
+    expect(opts?.headers).toBeUndefined();
+    expect(opts?.redirect).toBe("error");
+    return new Response(new Uint8Array(bytes));
+  });
+  vi.stubGlobal("fetch", (address: string | URL, opts?: RequestInit) =>
+    address instanceof URL ? download(address, opts) : original(address, opts));
+  ai.mockImplementation(async () => Response.json({data:[
+    mode === "base64" ? {b64_json: bytes.toString("base64")} : {url}
+  ]}));
+  const comic = await generateComic(input);
+  const count = mode === "blocked" ? 1 : 6;
+  expect(download).toHaveBeenCalledTimes(mode === "url" ? 6 : 0);
+  expect(calls().filter(c=>c.stage==="image")).toHaveLength(count);
+  expect(ai).toHaveBeenCalledTimes(5+count);
+  expect(comic.imageMode).toBe(mode==="blocked"?"local":"remote");
+  for (const [address, opts] of vi.mocked(original).mock.calls) {
+    if (!String(address).endsWith("/images/generations")) continue;
+    expect(JSON.parse(String(opts?.body))).toEqual({
+      model:"GLM-CogView3-Flash",prompt:expect.stringContaining("16-bit pixel art"),
+    });
+  }
+  if (mode !== "blocked") for (const p of comic.panels) {
+    expect(p.artMode).toBe("remote");
+    const meta = await sharp(Buffer.from(p.image!.split(",")[1],"base64")).metadata();
+    expect(meta).toMatchObject({width:512,height:288,format:"png"});
+  }
+});
+
+it("blocks images before exceeding the shared ledger", async () => {
+  db.exec("INSERT INTO paratera_calls(id,model,stage,held_micro_cny) VALUES('prior','text','quiz',19800001)");
+  await expect(parateraImage("test")).rejects.toThrow("预算不足");
+  expect(ai).not.toHaveBeenCalled();
 });

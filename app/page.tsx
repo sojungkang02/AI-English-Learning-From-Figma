@@ -903,6 +903,10 @@ export default function Page() {
                   <p className="art-disclosure">
                     {comic.imageMode === "remote"
                       ? "AI 生成内容，请结合语境学习。"
+                      : comic.imageMode === "mixed"
+                      ? "部分分镜使用本地插画。"
+                      : comic.mode === "remote"
+                      ? "AI 生成故事，配图为本地插画。"
                       : "当前为本地主题故事与示意插画；未启用远程 AI 作画。"}
                   </p>
                 </aside>
