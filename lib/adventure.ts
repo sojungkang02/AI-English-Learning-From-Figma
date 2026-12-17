@@ -516,6 +516,7 @@ export async function createAdventure(
   const wordLimit = input.count && [3,5,8].includes(input.count) ? input.count : undefined;
   const category = ["环境","文化","教育","科学与技术"].includes(input.category??"") ? input.category : "";
   const comic = await generateComic({
+    exam,
     difficulty: ["A2","B1","B2","C1"][rank] ?? (exam === "IELTS" ? "IELTS 5.5" : "TOEFL 80–100"),
     targetLimit: wordLimit,
     genre: selected.genre,

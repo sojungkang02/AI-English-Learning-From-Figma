@@ -9,7 +9,7 @@ export type Knowledge={id:string;word:string;meaning:string;ipa:string;example:s
 export type Panel={id:string;scene:string;dialogue:string;chinese:string;targets:string[];image?:string;cast?:StoryCast;artMode?:string;emotion?:PetEmotion;action?:PetAction;petState?:PetSceneState};
 export type Question={knowledgeId:string;stage:number;type:string;prompt:string;answer:string;options:string[]};
 export type Comic={id:string;title:string;characters:string[];panels:Panel[];knowledge:Knowledge[];questions:Question[];mode:string;goals:string[];moderated:boolean;difficulty:string;imageMode?:string;generationVersion?:string;topic?:string;idea?:string;imageFallbacks?:number;genre?:string;style?:string;cast?:StoryCast};
-export type GenerateInput={targetLimit?:number;difficulty:string;genre:string;style:string;idea:string;lowCost?:boolean;cast?:StoryCast};
+export type GenerateInput={exam?:"TOEFL"|"IELTS";targetLimit?:number;difficulty:string;genre:string;style:string;idea:string;lowCost?:boolean;cast?:StoryCast};
 export type GenerationOptions={variation?:number;recentDialogues?:string[]};
 let sequence=randomInt(1000000);
 export function localModeration(text:string){const unsafe=/色情|裸照|自杀|自残|杀死|炸弹|毒品|仇恨|身份证|手机号|\b(?:rape|porn|suicide|kill|bomb)\b|\b\d{11}\b|[\w.+-]+@[\w.-]+\.[a-z]{2,}/i.test(text);return {safe:!unsafe,reason:unsafe?'minor-safety-or-privacy':'',rewritten:unsafe?'在学校开展保护环境的友好探索':text};}
@@ -39,8 +39,9 @@ export async function generateComic(input:GenerateInput,options:GenerationOption
  resolveDifficulty(input.difficulty);
  if(input.cast){if(!petSpecies.some(p=>p.id===input.cast!.pet.species)||input.cast.additional.length>2)throw new Error('角色设定无效');if(!localModeration(JSON.stringify(input.cast)).safe)throw new Error('角色信息不适合未成年人，请使用友好的虚构角色');const names=[input.cast.pet.name,...input.cast.additional.map(c=>c.name.trim())];if(names.some(n=>!n)||new Set(names).size!==names.length)throw new Error('请为每个角色填写不同的名字');}
  const moderation=localModeration(input.idea);const safeInput={...input,idea:moderation.rewritten};
- const useRemote=process.env.LLM_PROVIDER==='remote';
- if(useRemote&&!process.env.LLM_API_KEY)throw new Error('请在服务器环境变量中设置 LLM_API_KEY，或使用本地主题模式');
+ const deepseek=process.env.LLM_PROVIDER==='deepseek';
+ const useRemote=deepseek||process.env.LLM_PROVIDER==='remote';
+ if(useRemote&&!deepseek&&!process.env.LLM_API_KEY)throw new Error('请在服务器环境变量中设置 LLM_API_KEY，或使用本地主题模式');
  const provider=useRemote?new RemoteLLM():new MockLLM();
  let variation=options.variation??++sequence;
  let local=createLocalStory(safeInput,variation);
@@ -61,6 +62,7 @@ export async function generateComic(input:GenerateInput,options:GenerationOption
  if(script.panels.some(p=>p.targets.some(id=>!ids.has(id)))||quiz.questions.some(q=>!ids.has(q.knowledgeId)))throw new Error('未知知识点引用');
  if(!localModeration(JSON.stringify({script,knowledge:extracted,quiz})).safe)throw new Error('生成内容未通过安全审核，请更换设想重试');
  if(options.recentDialogues?.includes(script.panels.map(p=>p.dialogue).join('\n')))throw new Error('生成内容与最近的故事重复，请重新生成');
+ if(deepseek) console.info('[ComicLingo] DeepSeek text validated: 6 panels, '+extracted.knowledge.length+' words, '+quiz.questions.length+' questions');
  const wantsRemoteImages=process.env.IMAGE_PROVIDER==='remote'&&!input.lowCost;
  if(wantsRemoteImages&&!process.env.IMAGE_API_KEY&&!process.env.LLM_API_KEY)throw new Error('请在服务器环境变量中设置 IMAGE_API_KEY 后启用 AI 作画');
  const images:ImageProvider=wantsRemoteImages?new RemoteImage():new MockImage();let imageFallbacks=0;
