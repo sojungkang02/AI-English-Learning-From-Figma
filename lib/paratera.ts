@@ -139,7 +139,28 @@ export async function parateraChat(
     ],
   );
   if (saved.length !== 1) throw new BudgetBlocked(unavailable);
+  if (status === 401) throw new ParateraError("Paratera 请求失败 401 " + authReason(data?.error));
   if (!ok)
     throw new ParateraError("Paratera 请求失败 " + (status || "网络超时"));
   return data.choices[0];
+}
+
+// Gateways may echo credentials and account details. Only return fixed labels.
+function authReason(error: unknown): string {
+  if (!error || typeof error !== "object") return "UNKNOWN";
+  const { type, code, message } = error as Record<string, unknown>;
+  const detail = [type, code, message]
+    .filter((v) => typeof v === "string")
+    .join(" ")
+    .toLowerCase()
+    .replace(/[_-]/g, " ");
+  if (/key model access denied|not allowed to access model|无权访问模型/.test(detail))
+    return "MODEL_ACCESS";
+  if (/ip (address )?(not allowed|blocked|forbidden|not in whitelist)|ip白名单/.test(detail))
+    return "IP_ACCESS";
+  if (/invalid api key|api key (is )?(invalid|expired|revoked)|invalid token|密钥无效/.test(detail))
+    return "KEY_INVALID";
+  if (/missing api key|no api key provided|missing authorization/.test(detail))
+    return "KEY_MISSING";
+  return "UNKNOWN";
 }

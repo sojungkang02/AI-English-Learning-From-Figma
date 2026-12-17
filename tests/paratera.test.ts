@@ -139,7 +139,7 @@ it("retains unknown charges and never repeats a failed request or forwards priva
   await expect(generateComic(input)).rejects.toThrow(
     /^Paratera 请求失败 网络超时$/,
   );
-  await expect(generateComic(input)).rejects.toThrow(/^Paratera 请求失败 401$/);
+  await expect(generateComic(input)).rejects.toThrow(/^Paratera 请求失败 401 UNKNOWN$/);
   expect(ai).toHaveBeenCalledTimes(2);
   for (const c of calls()) expect(c.held_micro_cny).toBeGreaterThan(65536);
 });
@@ -172,4 +172,22 @@ it("does not need any school credentials for mock mode", async () => {
   vi.stubEnv("LLM_PROVIDER", "mock");
   expect((await generateComic(input)).mode).toBe("local");
   expect(fetch).not.toHaveBeenCalled();
+});
+
+it.each([
+  ["key_model_access_denied", "MODEL_ACCESS"],
+  ["IP address not allowed", "IP_ACCESS"],
+  ["invalid_api_key", "KEY_INVALID"],
+  ["Missing Authorization", "KEY_MISSING"],
+  ["unauthorized", "UNKNOWN"],
+])("classifies 401 %s without disclosing the response", async (type, label) => {
+  ai.mockResolvedValueOnce(Response.json(
+    { error: { type, message: "private school-test" } },
+    { status: 401 },
+  ));
+  await expect(generateComic(input)).rejects.toMatchObject({
+    message: "Paratera 请求失败 401 " + label,
+  });
+  expect(ai).toHaveBeenCalledTimes(1);
+  expect(calls()[0]).toMatchObject({ status: "failed", http_status: 401 });
 });
