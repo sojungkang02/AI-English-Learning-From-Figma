@@ -67,6 +67,7 @@ async function generateWithProvider(input:GenerateInput,options:GenerationOption
  const script=await structured<{title:string;characters:string[];panels:Panel[]}>(provider,'script',useRemote?{...safeContext,goals}:{title:local.title,characters:local.characters,panels:local.panels});
  if(script.panels.length!==6)throw new Error('MVP 必须生成六个分镜');
  const extracted=await structured<{knowledge:Knowledge[]}>(provider,'knowledge',useRemote?{...safeContext,script,goals}:{knowledge:local.knowledge});
+ if(school) alignTargets(script.panels,extracted.knowledge);
  const quiz=await structured<{questions:Question[]}>(provider,'quiz',useRemote?{...safeContext,script,knowledge:extracted.knowledge}:{questions:local.questions});
  if(input.cast){const names=[input.cast.pet.name,...input.cast.additional.map(c=>c.name)];for(const name of names){if(!script.characters.some(c=>c.includes(name))||!script.panels.some(p=>p.dialogue.includes(name)||p.scene.includes(name)))throw new Error('漫画缺少指定角色 '+name);}if(script.panels.some(p=>!p.scene.includes(input.cast!.pet.name)))throw new Error('每个分镜都必须包含你的学习小伙伴');}
  const ids=new Set(extracted.knowledge.map(k=>k.id));if(ids.size!==extracted.knowledge.length)throw new Error('知识点 ID 重复');
@@ -89,4 +90,26 @@ async function generateWithProvider(input:GenerateInput,options:GenerationOption
   if(imageCache.size>=72)imageCache.delete(imageCache.keys().next().value!);imageCache.set(key,src);
  }));}
  return {id:crypto.randomUUID(),...script,knowledge:extracted.knowledge,questions:quiz.questions,goals:goals.goals,mode:useRemote?'remote':'local',moderated:!moderation.safe||!audit.safe,difficulty:input.difficulty,imageMode:wantsRemoteImages?(imageFallbacks?'mixed':'remote'):'local',imageFallbacks,generationVersion:GENERATION_VERSION,topic:local.topic.label,idea:safeInput.idea,genre:input.genre,style:input.style,cast:input.cast};
+}
+
+// Separate generation stages can disagree on panel IDs. Anchor each card to
+// a real occurrence before spending tokens on its questions.
+function alignTargets(panels: Panel[], knowledge: Knowledge[]) {
+  const targets = panels.map(() => [] as string[]);
+  const seen = new Set<string>();
+  for (const k of knowledge) {
+    if (seen.has(k.id)) throw new Error('知识点 ID 重复');
+    seen.add(k.id);
+    k.word = k.word.trim();
+    const literal = k.word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const pattern = new RegExp('(?<![a-z])' + literal + '(?![a-z])', 'i');
+    const matches = panels.filter(p => pattern.test(p.dialogue));
+    if (!literal || !matches.length)
+      throw new Error('漫画对话中缺少完整的目标词，已暂停生成测验');
+    const tagged = matches.filter(p => p.targets.includes(k.id));
+    const selected = tagged.length ? tagged : [matches.find(p => p.dialogue === k.context) ?? matches[0]];
+    for (const panel of selected) targets[panels.indexOf(panel)].push(k.id);
+    k.context = selected[0].dialogue;
+  }
+  panels.forEach((panel, i) => { panel.targets = targets[i]; });
 }

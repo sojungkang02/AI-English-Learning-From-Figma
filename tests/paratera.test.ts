@@ -191,3 +191,24 @@ it.each([
   expect(ai).toHaveBeenCalledTimes(1);
   expect(calls()[0]).toMatchObject({ status: "failed", http_status: 401 });
 });
+
+it.each([true, false])("aligns dialogue before quiz, missing word = %s", async missing => {
+  const { goals, title, characters, panels, knowledge, questions } = createLocalStory(input, 1);
+  panels.forEach(p => { p.targets = ["stale"]; });
+  if (missing) {
+    knowledge[0].word = "art";
+    panels.forEach(p => { p.dialogue = "earth"; });
+  }
+  for (const value of [{ safe: true, reason: "", rewritten: "" }, { goals },
+    { title, characters, panels }, { knowledge }, { questions }])
+    ai.mockResolvedValueOnce(reply(value));
+  if (missing) {
+    await expect(generateComic(input)).rejects.toThrow("缺少完整的目标词");
+    expect(ai).toHaveBeenCalledTimes(4);
+  } else {
+    const comic = await generateComic(input);
+    for (const k of comic.knowledge)
+      expect(comic.panels.some(p => p.targets.includes(k.id) && p.dialogue === k.context)).toBe(true);
+    expect(ai).toHaveBeenCalledTimes(5);
+  }
+});

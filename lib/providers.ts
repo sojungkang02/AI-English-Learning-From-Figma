@@ -14,6 +14,7 @@ export class RemoteLLM implements LLMProvider {
           {role:'user',content:JSON.stringify({input,repair})}
     ];
     if (process.env.LLM_PROVIDER === 'paratera') {
+      if (stage === 'knowledge') messages[0].content += '\nUse exact whole words or phrases copied from English dialogue, preserving inflections. Never substitute a dictionary form. Use the corresponding panel target ID and copy its dialogue as context.';
       return parseChoice(await parateraChat(stage,messages));
     }
     const deepseek = process.env.LLM_PROVIDER === 'deepseek';
