@@ -1,4 +1,4 @@
-import { BudgetBlocked, selectedImageModel, checkImageOnce, ParateraError } from "../../../lib/paratera";
+import { BudgetBlocked, recoveryTask, selectedImageModel, checkImageOnce, ParateraError } from "../../../lib/paratera";
 import { renderPixelImage } from "../../../lib/paratera-image";
 
 export const dynamic = "force-dynamic";
@@ -14,11 +14,12 @@ function page(content: string, status = 200) {
 }
 
 function enabled() {
-  return process.env.PARATERA_IMAGE_CHECK === "1" && process.env.IMAGE_PROVIDER === "paratera";
+  return ["1","2"].includes(process.env.PARATERA_IMAGE_CHECK || "") && process.env.IMAGE_PROVIDER === "paratera";
 }
 
 export function GET() {
   if (!enabled()) return page("테스트 비활성화", 404);
+  if (recoveryTask()) return page('<form method="post"><button>기존 작업 결과 조회</button></form>');
   return page('<p>' + selectedImageModel() + ' · 이미지 1장 · 내부 예산 0.20위안 차감 · 실제 과금은 학교 요금제 기준</p><form method="post"><button>한 장 테스트</button></form>');
 }
 
@@ -32,6 +33,6 @@ export async function POST(req: Request) {
   } catch (error) {
     if (error instanceof BudgetBlocked) return page("이미 실행했거나 예산 기록이 불가능합니다.", 409);
     if (error instanceof ParateraError) return page(error.message, 422);
-    return page(error instanceof Error && error.name === "TimeoutError" ? "TIMEOUT" : "NETWORK_OR_IMAGE_FORMAT", 502);
+    return page(error instanceof Error && error.name === "TimeoutError" ? "TIMEOUT" : "TASK_NETWORK", 502);
   }
 }

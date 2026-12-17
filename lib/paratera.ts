@@ -190,20 +190,26 @@ function imageReason(payload: any) {
   return "UNKNOWN";
 }
 
+export function recoveryTask() {
+  return selectedImageModel() === turbo ? process.env.PARATERA_IMAGE_TASK_ID?.trim() : undefined;
+}
+
 export function checkImageOnce() {
-  return requestImage("像素画，一只水豚在海边捡起塑料瓶，蓝天白云，横构图，无文字。", selectedImageModel() === turbo ? "wanx-turbo-check-v1" : "pixel-check-v1");
+  const existing = recoveryTask();
+  if (existing) return requestImage("", undefined, existing);
+  return requestImage("像素画，一只水豚在海边捡起塑料瓶，蓝天白云，横构图，无文字。", selectedImageModel() === turbo ? (process.env.PARATERA_IMAGE_CHECK === "2" ? "wanx-turbo-check-v2" : "wanx-turbo-check-v1") : "pixel-check-v1");
 }
 
 export function parateraImage(prompt: string) {
   return requestImage(prompt);
 }
 
-async function requestImage(prompt: string, checkId?: string) {
+async function requestImage(prompt: string, checkId?: string, existing?: string) {
   const key = process.env.PARATERA_API_KEY?.trim();
   if (!key) throw new ParateraError("缺少图片服务密钥");
   // Turbo: one image at the school rate. Flash retains the existing safety hold.
   const imageModel = selectedImageModel();
-  const id = await reserveCall(imageModel, checkId ? "image_check" : "image", 200_000, checkId);
+  const id = existing ? null : await reserveCall(imageModel, checkId ? "image_check" : "image", 200_000, checkId);
   let status = 0;
   let ok = false;
   try {
@@ -224,7 +230,7 @@ async function requestImage(prompt: string, checkId?: string) {
       }
       return json;
     };
-    let payload = wan
+    let payload = existing ? { task_id: existing } : wan
       ? await call("p003/text2image", {
           model: imageModel, input: { prompt }, parameters: { size: "1024*1024", n: 1 },
         })
@@ -249,7 +255,8 @@ async function requestImage(prompt: string, checkId?: string) {
       }
     }
     const item = payload?.data?.[0] ?? payload?.data?.images?.[0] ?? payload?.images?.[0] ?? payload?.output?.results?.[0] ?? payload?.data ?? payload;
-    const value = typeof item === "string" ? item : item?.url ?? item?.image_url;
+    const raw = typeof item === "string" ? item : item?.url ?? item?.image_url ?? item?.image;
+    const value = typeof raw === "string" ? raw.trim() : raw?.url;
     const image = typeof value === "string" && /^data:image\/(png|jpeg|webp);base64,/.test(value)
       ? { b64_json: value.split(",")[1] }
       : { url: value, b64_json: item?.b64_json ?? item?.base64 };
@@ -258,10 +265,12 @@ async function requestImage(prompt: string, checkId?: string) {
     ok = true;
     return image;
   } finally {
+    if (id) {
     const saved = await execute(
       "UPDATE paratera_calls SET status=?,http_status=? WHERE id=? AND status='reserved' RETURNING id",
       [ok ? "unknown" : "failed", status || null, id],
     );
     if (saved.length !== 1) throw new BudgetBlocked(unavailable);
+    }
   }
 }

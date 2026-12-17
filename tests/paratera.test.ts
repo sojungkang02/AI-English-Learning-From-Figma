@@ -228,7 +228,7 @@ it.each(["base64", "url", "blocked"])("generates scoped pixel artwork: %s", asyn
   const original = fetch;
   const download = vi.fn(async (_url: URL, opts?: RequestInit) => {
     expect(opts?.headers).toBeUndefined();
-    expect(opts?.redirect).toBe("error");
+    expect(opts?.redirect).toBe("manual");
     return new Response(new Uint8Array(bytes));
   });
   vi.stubGlobal("fetch", (address: string | URL, opts?: RequestInit) =>
@@ -328,4 +328,34 @@ it("rejects unsafe WanX task paths and separates the GLM and WanX test slots", a
   await expect(checkImageOnce()).rejects.toThrow("WANX_TASK_ID");
   await expect(checkImageOnce()).rejects.toThrow();
   expect(ai).toHaveBeenCalledTimes(2);
+});
+
+it("fetches an existing WanX task without issuing another creation or reservation", async () => {
+  const {checkImageOnce} = await import("../lib/paratera");
+  vi.stubEnv("PARATERA_IMAGE_MODEL","WanX2.1-T2I-Turbo");
+  vi.stubEnv("PARATERA_IMAGE_TASK_ID","saved-id");
+  ai.mockResolvedValueOnce(Response.json({output:{task_status:"SUCCEEDED",results:[{image_url:{url:"https://cdn.paratera.com/a"}}]}}));
+  vi.useFakeTimers();
+  try {
+    const result = checkImageOnce();
+    await vi.advanceTimersByTimeAsync(3100);
+    expect((await result).url).toBe("https://cdn.paratera.com/a");
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(fetch).toHaveBeenCalledWith("https://llmapi.paratera.com/v1/p003/tasks/saved-id",expect.objectContaining({method:"GET"}));
+    expect(calls()).toHaveLength(0);
+  } finally {vi.useRealTimers();}
+});
+
+it("checks download redirects, upgrades OSS and separates decoding failures", async () => {
+  const {renderPixelImage} = await import("../lib/paratera-image");
+  const get = vi.fn().mockResolvedValueOnce(Response.redirect("https://localhost/private"))
+    .mockResolvedValueOnce(new Response("expired",{status:403}));
+  vi.stubGlobal("fetch",get);
+  const image={url:"http://dashscope-result.oss-cn-beijing.aliyuncs.com/p?signature=private"};
+  await expect(renderPixelImage(image)).rejects.toThrow("IMAGE_HOST_BLOCKED");
+  expect(get).toHaveBeenCalledTimes(1);
+  expect(get.mock.calls[0][0].protocol).toBe("https:");
+  expect(get.mock.calls[0][1].headers).toBeUndefined();
+  await expect(renderPixelImage(image)).rejects.toThrow("IMAGE_HTTP_403");
+  await expect(renderPixelImage({b64_json:"YWJj"})).rejects.toThrow("IMAGE_DECODE");
 });
