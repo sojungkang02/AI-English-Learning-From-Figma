@@ -9,11 +9,18 @@ function trustedUrl(source: string, base?: URL) {
   let url: URL;
   try { url = new URL(source, base); }
   catch { throw new ParateraError("IMAGE_URL_INVALID"); }
-  const oss = /^(?:dashscope-result|wanx-result)(?:-[a-z0-9-]+)?\.oss(?:-accelerate|-[a-z0-9-]+)?\.aliyuncs\.com$/;
+  // OSS public regional bucket endpoints only. Exclude internal/VPC endpoints.
+  const host = url.hostname.replace(/\.$/, "");
+  const oss = /^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]\.oss-(?:accelerate(?:-overseas)?|(?:cn|ap|us|eu|me|sa|na|af)-[a-z]+(?:-\d+|-acdr-\d+)?)\.aliyuncs\.com$/;
   const official = /(^|\.)(bigmodel\.cn|paratera\.com|zhipuai\.cn|z\.ai|dashscope\.aliyuncs\.com)$/;
-  if (url.username || url.password || url.port ||
-      !(oss.test(url.hostname) || official.test(url.hostname)))
-    throw new ParateraError("IMAGE_HOST_BLOCKED");
+  if (url.username || url.password || url.port)
+    throw new ParateraError("IMAGE_URL_AUTH_OR_PORT");
+  if (!(oss.test(host) || official.test(host) || /^(?:dashscope-result|wanx-result)(?:-[a-z0-9-]+)?\.oss\.aliyuncs\.com$/.test(host))) {
+    // Never include a signed path, query or full server response.
+    const domain = /^[a-z0-9.-]{1,253}$/.test(host) && /\.[a-z]{2,}$/.test(host)
+      ? " " + host : "";
+    throw new ParateraError("IMAGE_HOST_BLOCKED" + domain);
+  }
   if (url.protocol === "http:") url.protocol = "https:";
   if (url.protocol !== "https:") throw new ParateraError("IMAGE_URL_INVALID");
   return url;

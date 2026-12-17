@@ -194,10 +194,19 @@ export function recoveryTask() {
   return selectedImageModel() === turbo ? process.env.PARATERA_IMAGE_TASK_ID?.trim() : undefined;
 }
 
-export function checkImageOnce() {
+const sampleId = "wanx-turbo-check-v3";
+export async function checkImageOnce() {
   const existing = recoveryTask();
   if (existing) return requestImage("", undefined, existing);
-  return requestImage("像素画，一只水豚在海边捡起塑料瓶，蓝天白云，横构图，无文字。", selectedImageModel() === turbo ? (process.env.PARATERA_IMAGE_CHECK === "2" ? "wanx-turbo-check-v2" : "wanx-turbo-check-v1") : "pixel-check-v1");
+  const version = process.env.PARATERA_IMAGE_CHECK;
+  const id = selectedImageModel() !== turbo ? "pixel-check-v1"
+    : version === "3" ? sampleId : version === "2" ? "wanx-turbo-check-v2" : "wanx-turbo-check-v1";
+  if (id === sampleId) {
+    await execute("CREATE TABLE IF NOT EXISTS image_samples (id TEXT PRIMARY KEY, task TEXT NOT NULL)", []);
+    const saved = await execute("SELECT task FROM image_samples WHERE id=?", [id]);
+    if (saved.length) return requestImage("", undefined, saved[0][0].value);
+  }
+  return requestImage("像素画，一只水豚在海边捡起塑料瓶，蓝天白云，横构图，无文字。", id);
 }
 
 export function parateraImage(prompt: string) {
@@ -240,6 +249,8 @@ async function requestImage(prompt: string, checkId?: string, existing?: string)
         payload.data?.task_id ?? payload.task_id;
       if (typeof task !== "string" || !/^[a-zA-Z0-9_-]{1,160}$/.test(task))
         throw new ParateraError("WANX_TASK_ID " + imageReason(payload));
+      if (checkId === sampleId)
+        await execute("INSERT INTO image_samples(id,task) VALUES(?,?)", [sampleId, task]);
       // Only the first POST creates an image. Never submit again on timeout.
       for (let poll = 0; ; poll++) {
         if (poll >= 40 || signal.aborted) throw new ParateraError("WANX_TIMEOUT");

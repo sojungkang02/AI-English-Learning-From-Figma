@@ -50,7 +50,7 @@ beforeEach(() => {
             a.type === "integer" ? Number(a.value) : (a.value ?? null),
           ),
         );
-      const rows = result.map((row) => [{ type: "text", value: row.id }]);
+      const rows = result.map((row) => [{ type: "text", value: row.id ?? row.task }]);
       return Response.json({ results: [{ response: { result: { rows } } }] });
     }),
   );
@@ -358,4 +358,35 @@ it("checks download redirects, upgrades OSS and separates decoding failures", as
   expect(get.mock.calls[0][1].headers).toBeUndefined();
   await expect(renderPixelImage(image)).rejects.toThrow("IMAGE_HTTP_403");
   await expect(renderPixelImage({b64_json:"YWJj"})).rejects.toThrow("IMAGE_DECODE");
+});
+
+it("accepts regional public OSS, but refuses lookalikes without revealing signed URLs", async () => {
+  const {renderPixelImage} = await import("../lib/paratera-image");
+  const get = vi.fn().mockResolvedValue(new Response("expired",{status:403}));
+  vi.stubGlobal("fetch",get);
+  for (const host of ["images.oss-cn-beijing.aliyuncs.com.example.org","images.oss-cn-beijing-internal.aliyuncs.com"]) {
+    await expect(renderPixelImage({url:"https://"+host+"/private?signature=secret"}))
+      .rejects.toMatchObject({message:"IMAGE_HOST_BLOCKED "+host});
+  }
+  expect(get).not.toHaveBeenCalled();
+  await expect(renderPixelImage({url:"https://sample-art.oss-cn-beijing.aliyuncs.com/test"})).rejects.toThrow("IMAGE_HTTP_403");
+  expect(get.mock.calls[0][1].headers).toBeUndefined();
+});
+
+it("reuses the v3 task after a blocked image without resubmitting",async()=>{
+  const {checkImageOnce}=await import("../lib/paratera");
+  vi.stubEnv("PARATERA_IMAGE_MODEL","WanX2.1-T2I-Turbo");
+  vi.stubEnv("PARATERA_IMAGE_CHECK","3");
+  ai.mockResolvedValueOnce(Response.json({task_id:"sample-id"}))
+    .mockImplementation(async()=>Response.json({output:{task_status:"SUCCEEDED",results:[{url:"https://example.org/private"}]}}));
+  vi.useFakeTimers();
+  try {
+    for(let i=0;i<2;i++){
+      const result=checkImageOnce();
+      await vi.advanceTimersByTimeAsync(3200);
+      expect((await result).url).toContain("example.org");
+    }
+    expect(calls()).toHaveLength(1);
+    expect(ai).toHaveBeenCalledTimes(3);
+  } finally { vi.useRealTimers(); }
 });

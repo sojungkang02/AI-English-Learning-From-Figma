@@ -14,12 +14,14 @@ function page(content: string, status = 200) {
 }
 
 function enabled() {
-  return ["1","2"].includes(process.env.PARATERA_IMAGE_CHECK || "") && process.env.IMAGE_PROVIDER === "paratera";
+  return ["1","2","3"].includes(process.env.PARATERA_IMAGE_CHECK || "") && process.env.IMAGE_PROVIDER === "paratera";
 }
 
 export function GET() {
   if (!enabled()) return page("테스트 비활성화", 404);
   if (recoveryTask()) return page('<form method="post"><button>기존 작업 결과 조회</button></form>');
+  if (process.env.PARATERA_IMAGE_CHECK === "3" && selectedImageModel() === "WanX2.1-T2I-Turbo")
+    return page('<p>WanX Turbo · 처음 한 장만 약 0.20위안, 이후 저장된 작업 조회</p><form method="post"><button>한 장 확인</button></form>');
   return page('<p>' + selectedImageModel() + ' · 이미지 1장 · 내부 예산 0.20위안 차감 · 실제 과금은 학교 요금제 기준</p><form method="post"><button>한 장 테스트</button></form>');
 }
 
