@@ -169,7 +169,10 @@ async function reserveCall(model: string, stage: string, reserve: number, id: st
   return id;
 }
 
-export const imageModel = "GLM-CogView3-Flash";
+const turbo = "WanX2.1-T2I-Turbo";
+export function selectedImageModel() {
+  return process.env.PARATERA_IMAGE_MODEL?.trim() === turbo ? turbo : "GLM-CogView3-Flash";
+}
 
 function imageReason(payload: any) {
   const error = payload?.error ?? payload;
@@ -188,7 +191,7 @@ function imageReason(payload: any) {
 }
 
 export function checkImageOnce() {
-  return requestImage("像素画，一只水豚在海边捡起塑料瓶，蓝天白云，横构图，无文字。", "pixel-check-v1");
+  return requestImage("像素画，一只水豚在海边捡起塑料瓶，蓝天白云，横构图，无文字。", selectedImageModel() === turbo ? "wanx-turbo-check-v1" : "pixel-check-v1");
 }
 
 export function parateraImage(prompt: string) {
@@ -198,23 +201,52 @@ export function parateraImage(prompt: string) {
 async function requestImage(prompt: string, checkId?: string) {
   const key = process.env.PARATERA_API_KEY?.trim();
   if (!key) throw new ParateraError("缺少图片服务密钥");
-  // School lists Flash as free. Hold a conservative test allowance, not a bill.
+  // Turbo: one image at the school rate. Flash retains the existing safety hold.
+  const imageModel = selectedImageModel();
   const id = await reserveCall(imageModel, checkId ? "image_check" : "image", 200_000, checkId);
   let status = 0;
   let ok = false;
   try {
-    const response = await fetch("https://llmapi.paratera.com/v1/images/generations", {
-      method: "POST", redirect: "error", cache: "no-store",
-      signal: AbortSignal.timeout(120000),
-      headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
-      body: JSON.stringify({ model: imageModel, prompt }),
-    });
-    status = response.status;
-    const payload = await response.json().catch(() => null);
-    if (!response.ok || payload?.error) {
-      const reason = imageReason(payload);
-      console.warn("[ComicLingo] image HTTP", status, reason);
-      throw new ParateraError("HTTP " + status + " " + reason);
+    const wan = imageModel === turbo;
+    const signal = AbortSignal.timeout(120000);
+    const headers = { Authorization: "Bearer " + key, "Content-Type": "application/json" };
+    const call = async (path: string, body?: object) => {
+      const response = await fetch("https://llmapi.paratera.com/v1/" + path, {
+        method: body ? "POST" : "GET", redirect: "error", cache: "no-store",
+        signal, headers, body: body ? JSON.stringify(body) : undefined,
+      });
+      status = response.status;
+      const json = await response.json().catch(() => null);
+      if (!response.ok || !json || json.error) {
+        const reason = imageReason(json);
+        console.warn("[ComicLingo] image HTTP", status, reason);
+        throw new ParateraError("HTTP " + status + " " + reason);
+      }
+      return json;
+    };
+    let payload = wan
+      ? await call("p003/text2image", {
+          model: imageModel, input: { prompt }, parameters: { size: "1024*1024", n: 1 },
+        })
+      : await call("images/generations", { model: imageModel, prompt });
+    if (wan) {
+      const task = payload.output?.task_id ?? payload.data?.output?.task_id ??
+        payload.data?.task_id ?? payload.task_id;
+      if (typeof task !== "string" || !/^[a-zA-Z0-9_-]{1,160}$/.test(task))
+        throw new ParateraError("WANX_TASK_ID " + imageReason(payload));
+      // Only the first POST creates an image. Never submit again on timeout.
+      for (let poll = 0; ; poll++) {
+        if (poll >= 40 || signal.aborted) throw new ParateraError("WANX_TIMEOUT");
+        await new Promise(resolve => setTimeout(resolve, 3000));
+        const result = await call("p003/tasks/" + task);
+        const output = result.output ?? result.data?.output ?? result.data ?? result;
+        const state = String(output.task_status ?? output.status ?? "").toUpperCase();
+        if (["PENDING","RUNNING","QUEUED","PROCESSING"].includes(state)) continue;
+        if (state && !["SUCCEEDED","SUCCESS","COMPLETED"].includes(state))
+          throw new ParateraError("WANX_TASK_FAILED " + imageReason(output));
+        payload = { data: output.results ?? output.images ?? output };
+        break;
+      }
     }
     const item = payload?.data?.[0] ?? payload?.data?.images?.[0] ?? payload?.images?.[0] ?? payload?.output?.results?.[0] ?? payload?.data ?? payload;
     const value = typeof item === "string" ? item : item?.url ?? item?.image_url;

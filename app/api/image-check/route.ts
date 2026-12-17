@@ -1,4 +1,4 @@
-import { BudgetBlocked, checkImageOnce, ParateraError } from "../../../lib/paratera";
+import { BudgetBlocked, selectedImageModel, checkImageOnce, ParateraError } from "../../../lib/paratera";
 import { renderPixelImage } from "../../../lib/paratera-image";
 
 export const dynamic = "force-dynamic";
@@ -19,7 +19,7 @@ function enabled() {
 
 export function GET() {
   if (!enabled()) return page("테스트 비활성화", 404);
-  return page('<p>GLM-CogView3-Flash · 이미지 1장 · 내부 예산 0.20위안 차감 · 실제 과금은 학교 요금제 기준</p><form method="post"><button>한 장 테스트</button></form>');
+  return page('<p>' + selectedImageModel() + ' · 이미지 1장 · 내부 예산 0.20위안 차감 · 실제 과금은 학교 요금제 기준</p><form method="post"><button>한 장 테스트</button></form>');
 }
 
 export async function POST(req: Request) {

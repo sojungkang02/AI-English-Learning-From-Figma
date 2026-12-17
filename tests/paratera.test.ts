@@ -38,6 +38,7 @@ beforeEach(() => {
   vi.stubGlobal(
     "fetch",
     vi.fn(async (url: string, opts: RequestInit) => {
+      if (typeof url === "string" && url.startsWith("https://llmapi.paratera.com/v1/p003/")) return ai();
       if (url === "https://llmapi.paratera.com/v1/images/generations") return ai();
       if (url === "https://llmapi.paratera.com/v1/chat/completions")
         return ai();
@@ -294,4 +295,37 @@ it("checks one image per ledger, safely categorizes HTTP 400 and never retries",
   expect((await run()).status).toBe(409);
   expect(ai).toHaveBeenCalledTimes(1);
   expect(calls()[0]).toMatchObject({stage:"image_check",status:"failed",http_status:400});
+});
+
+it("polls WanX without duplicate submissions or a second budget hold", async () => {
+  vi.stubEnv("PARATERA_IMAGE_MODEL","WanX2.1-T2I-Turbo");
+  ai.mockResolvedValueOnce(Response.json({output:{task_id:"id-123"}}))
+    .mockResolvedValueOnce(Response.json({output:{task_status:"RUNNING"}}))
+    .mockResolvedValueOnce(Response.json({output:{task_status:"SUCCEEDED",results:[{url:"https://dashscope-result-bj.oss-cn-beijing.aliyuncs.com/test.png"}]}}));
+  vi.useFakeTimers();
+  try {
+    const result = parateraImage("像素画");
+    await vi.advanceTimersByTimeAsync(6100);
+    expect((await result).url).toContain("dashscope-result-bj");
+    const requests = vi.mocked(fetch).mock.calls.filter(([url])=>String(url).includes("/p003/"));
+    expect(requests.map(([,o])=>o?.method)).toEqual(["POST","GET","GET"]);
+    expect(requests[0][0]).toBe("https://llmapi.paratera.com/v1/p003/text2image");
+    expect(JSON.parse(String(requests[0][1]?.body))).toEqual({
+      model:"WanX2.1-T2I-Turbo",input:{prompt:"像素画"},parameters:{size:"1024*1024",n:1},
+    });
+    expect(requests[2][0]).toBe("https://llmapi.paratera.com/v1/p003/tasks/id-123");
+    expect(calls()).toHaveLength(1);
+    expect(calls()[0]).toMatchObject({model:"WanX2.1-T2I-Turbo",held_micro_cny:200000});
+  } finally { vi.useRealTimers(); }
+});
+
+it("rejects unsafe WanX task paths and separates the GLM and WanX test slots", async () => {
+  const {checkImageOnce}=await import("../lib/paratera");
+  ai.mockResolvedValueOnce(Response.json({error:{message:"invalid model"}},{status:400}));
+  await expect(checkImageOnce()).rejects.toThrow("MODEL");
+  vi.stubEnv("PARATERA_IMAGE_MODEL","WanX2.1-T2I-Turbo");
+  ai.mockResolvedValueOnce(Response.json({task_id:"../private"}));
+  await expect(checkImageOnce()).rejects.toThrow("WANX_TASK_ID");
+  await expect(checkImageOnce()).rejects.toThrow();
+  expect(ai).toHaveBeenCalledTimes(2);
 });

@@ -63,3 +63,9 @@ LLM_PROVIDER=paratera 상태에서 IMAGE_PROVIDER만 paratera로 변경하고 �
 SELECT created_at, model, status, http_status, held_micro_cny/1000000.0 AS held_cny
 FROM paratera_calls WHERE stage='image' ORDER BY rowid DESC LIMIT 6;
 ```
+
+## WanX Turbo 선택
+
+테스트 서비스에서 LLM_PROVIDER와 IMAGE_PROVIDER를 paratera로 유지하고 PARATERA_IMAGE_MODEL을 WanX2.1-T2I-Turbo로 지정합니다. 미지정 시 기존 GLM이 선택됩니다. PARATERA_IMAGE_CHECK=1로 배포하면 /api/image-check에서 모델명을 확인하고 한 장만 생성할 수 있습니다. 공개 페이지이므로 확인 후 0으로 변경하세요. 같은 Turso 원장에서 모델별 테스트는 실패 포함 한 번입니다.
+
+학교 예시의 p003/text2image에 1024*1024 한 장을 요청하고 p003/tasks에서 3초마다 결과를 조회합니다. 생성 요청마다 0.20위안을 예약하며 실패해도 유지합니다. 상태 조회는 별도 그림으로 계산하지 않습니다. 6컷 예상 이미지 비용은 1.20위안입니다. 텍스트 비용은 별도이며 공급자 청구액은 학교 사이트에서 확인하세요.

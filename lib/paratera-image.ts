@@ -9,7 +9,7 @@ async function download(source: string) {
   const url = new URL(source);
   // Never send the school key to an image host or follow signed redirects.
   if (url.protocol !== "https:" || url.username || url.password || url.port ||
-      !/(^|\.)(bigmodel\.cn|paratera\.com|zhipuai\.cn|z\.ai)$/.test(url.hostname))
+      !/(^|\.)(dashscope-result-[a-z0-9-]+\.oss(?:-accelerate|-[a-z0-9-]+)?\.aliyuncs\.com|bigmodel\.cn|paratera\.com|zhipuai\.cn|z\.ai)$/.test(url.hostname))
     throw new Error("图片来源未获允许");
   const response = await fetch(url, {
     redirect: "error", cache: "no-store", signal: AbortSignal.timeout(15000),
@@ -44,7 +44,7 @@ export class ParateraImage implements ImageProvider {
         ...context.cast!.additional.map(c => c.appearance)].join(" ") : context?.characters.join("; ");
       // Keep action and framing ahead of any repeated character descriptions.
       const prompt = [
-        "16-bit pixel art，复古像素游戏，清晰像素块，深棕描边，暖橙和薄荷绿。单幅横向儿童漫画，无文字无边框。",
+        "16-bit pixel art，复古像素游戏，清晰像素块，深棕描边，暖橙和薄荷绿。关键人物与动作居中，单幅横向儿童漫画，无文字无边框。",
         shot + "：" + scene.split(" Pet expression:")[0].slice(0,260),
         "角色：" + (cast || "").slice(0,120),
       ].join("\n");
