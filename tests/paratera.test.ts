@@ -114,7 +114,7 @@ it.each(["IELTS", "TOEFL"] as const)(
 );
 it("admits only one concurrent reservation and falls back locally at the cap", async () => {
   db.exec(
-    "INSERT INTO paratera_calls(id,model,stage,held_micro_cny) VALUES('prior','m','s',19900000)",
+    "INSERT INTO paratera_calls(id,model,stage,held_micro_cny) VALUES('prior','m','s',199900000)",
   );
   ai.mockImplementation(async () => reply({}, null));
   const results = await Promise.allSettled([request(), request()]);
@@ -160,11 +160,11 @@ it("allows exactly the remaining estimate and blocks the next attempt", async ()
   await request();
   const hold = Number(calls()[0].held_micro_cny);
   db.prepare("UPDATE paratera_calls SET held_micro_cny=?").run(
-    20_000_000 - hold,
+    200_000_000 - hold,
   );
   await request();
   expect(calls().reduce((n, r) => n + Number(r.held_micro_cny), 0)).toBe(
-    20_000_000,
+    200_000_000,
   );
   await expect(request()).rejects.toThrow("预算不足");
   expect(ai).toHaveBeenCalledTimes(2);
@@ -256,7 +256,7 @@ it.each(["base64", "url", "blocked"])("generates scoped pixel artwork: %s", asyn
 });
 
 it("blocks images before exceeding the shared ledger", async () => {
-  db.exec("INSERT INTO paratera_calls(id,model,stage,held_micro_cny) VALUES('prior','text','quiz',19800001)");
+  db.exec("INSERT INTO paratera_calls(id,model,stage,held_micro_cny) VALUES('prior','text','quiz',199800001)");
   await expect(parateraImage("test")).rejects.toThrow("预算不足");
   expect(ai).not.toHaveBeenCalled();
 });
