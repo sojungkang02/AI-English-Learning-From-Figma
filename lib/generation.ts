@@ -12,7 +12,7 @@ export type Panel={id:string;scene:string;dialogue:string;chinese:string;targets
 export type Question={knowledgeId:string;stage:number;type:string;prompt:string;answer:string;options:string[]};
 export type Comic={id:string;title:string;characters:string[];panels:Panel[];knowledge:Knowledge[];questions:Question[];mode:string;goals:string[];moderated:boolean;difficulty:string;imageMode?:string;generationVersion?:string;topic?:string;idea?:string;imageFallbacks?:number;genre?:string;style?:string;cast?:StoryCast};
 export type GenerateInput={exam?:"TOEFL"|"IELTS";targetLimit?:number;difficulty:string;genre:string;style:string;idea:string;lowCost?:boolean;cast?:StoryCast};
-export type GenerationOptions={variation?:number;recentDialogues?:string[]};
+export type GenerationOptions={onProgress?:(percent:number)=>void;variation?:number;recentDialogues?:string[]};
 let sequence=randomInt(1000000);
 export function localModeration(text:string){const unsafe=/色情|裸照|自杀|自残|杀死|炸弹|毒品|仇恨|身份证|手机号|\b(?:rape|porn|suicide|kill|bomb)\b|\b\d{11}\b|[\w.+-]+@[\w.-]+\.[a-z]{2,}/i.test(text);return {safe:!unsafe,reason:unsafe?'minor-safety-or-privacy':'',rewritten:unsafe?'在学校开展保护环境的友好探索':text};}
 export function requestKey(input:GenerateInput){return createHash('sha256').update(JSON.stringify({version:GENERATION_VERSION,...input})).digest('hex');}
@@ -64,11 +64,15 @@ async function generateWithProvider(input:GenerateInput,options:GenerationOption
  const audit=await structured<{safe:boolean;reason:string;rewritten:string}>(provider,'moderation',useRemote?context:moderation);
  if(!audit.safe){safeInput.idea=audit.rewritten||'友好的校园冒险';local=createLocalStory(safeInput,variation);}
  const safeContext={...context,request:safeInput};
+ options.onProgress?.(8);
  const goals=await structured<{goals:string[]}>(provider,'goals',useRemote?safeContext:{goals:local.goals});
+ options.onProgress?.(15);
  const script=await structured<{title:string;characters:string[];panels:Panel[]}>(provider,'script',useRemote?{...safeContext,goals}:{title:local.title,characters:local.characters,panels:local.panels});
+ options.onProgress?.(25);
  if(script.panels.length!==6)throw new Error('MVP 必须生成六个分镜');
  const extracted=await structured<{knowledge:Knowledge[]}>(provider,'knowledge',useRemote?{...safeContext,script,goals}:{knowledge:local.knowledge});
  if(school) alignTargets(script.panels,extracted.knowledge);
+ options.onProgress?.(35);
  const quiz=await structured<{questions:Question[]}>(provider,'quiz',useRemote?{...safeContext,script,knowledge:extracted.knowledge}:{questions:local.questions});
  if(input.cast){const names=[input.cast.pet.name,...input.cast.additional.map(c=>c.name)];for(const name of names){if(!script.characters.some(c=>c.includes(name))||!script.panels.some(p=>p.dialogue.includes(name)||p.scene.includes(name)))throw new Error('漫画缺少指定角色 '+name);}if(script.panels.some(p=>!p.scene.includes(input.cast!.pet.name)))throw new Error('每个分镜都必须包含你的学习小伙伴');}
  const ids=new Set(extracted.knowledge.map(k=>k.id));if(ids.size!==extracted.knowledge.length)throw new Error('知识点 ID 重复');
@@ -78,6 +82,7 @@ async function generateWithProvider(input:GenerateInput,options:GenerationOption
  if(options.recentDialogues?.includes(script.panels.map(p=>p.dialogue).join('\n')))throw new Error('生成内容与最近的故事重复，请重新生成');
  if(deepseek) console.info('[ComicLingo] DeepSeek text validated: 6 panels, '+extracted.knowledge.length+' words, '+quiz.questions.length+' questions');
  if(school) console.info('[ComicLingo] Paratera text validated: 6 panels');
+ options.onProgress?.(45);
  const schoolImages=school && process.env.IMAGE_PROVIDER==='paratera' && !input.lowCost;
  const wantsRemoteImages=schoolImages || (!school&&process.env.IMAGE_PROVIDER==='remote'&&!input.lowCost);
  if(wantsRemoteImages&&!schoolImages&&!process.env.IMAGE_API_KEY&&!process.env.LLM_API_KEY)throw new Error('请在服务器环境变量中设置 IMAGE_API_KEY 后启用 AI 作画');
@@ -101,7 +106,7 @@ async function generateWithProvider(input:GenerateInput,options:GenerationOption
   // Bounded cache; comics themselves remain persisted in SQLite.
 
   if(imageCache.size>=72)imageCache.delete(imageCache.keys().next().value!);imageCache.set(key,src);
- }));offset+=batch.length;}
+ }));offset+=batch.length;options.onProgress?.(45+Math.round(53*offset/script.panels.length));}
  return {id:crypto.randomUUID(),...script,knowledge:extracted.knowledge,questions:quiz.questions,goals:goals.goals,mode:useRemote?'remote':'local',moderated:!moderation.safe||!audit.safe,difficulty:input.difficulty,imageMode:schoolImages && imageFallbacks===6?'local':wantsRemoteImages?(imageFallbacks?'mixed':'remote'):'local',imageFallbacks,generationVersion:GENERATION_VERSION,topic:local.topic.label,idea:safeInput.idea,genre:input.genre,style:input.style,cast:input.cast};
 }
 

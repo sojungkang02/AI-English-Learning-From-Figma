@@ -4553,3 +4553,18 @@ footer > .pixel-type {
   left: 48%;
   bottom: 8%;
 }
+
+.creator .cat-progress {position:relative;display:block;width:min(400px,100%);height:92px;padding:0;border:2px solid #47392f;border-radius:0;background:#fffcf4;color:#392d28;overflow:hidden;text-align:left;opacity:1;}
+.cat-fill {position:absolute;inset:0 auto 0 0;background:#ff9042;transition:width .65s ease;}
+.cat-caption {position:absolute;inset:8px 13px auto;display:flex;justify-content:space-between;font-weight:700;}
+.cat-track {position:absolute;bottom:3px;left:4px;right:72px;height:49px;}
+.cat-runner {position:absolute;bottom:0;display:flex;align-items:flex-end;transition:left .65s ease;}
+.cat-runner img {width:52px;height:49px;object-fit:contain;image-rendering:pixelated;}
+.cat-runner i {width:16px;height:16px;border:2px solid #524653;border-radius:50%;background:linear-gradient(45deg,#918796 45%,#e2d6e0 46%);margin-bottom:2px;}
+.cat-progress:disabled .cat-runner img {animation:cat-stride .32s steps(2) infinite alternate;}
+.cat-progress:disabled i {animation:cat-roll .65s linear infinite;}
+.cat-progress:enabled i {transform:translateX(-11px);}
+@keyframes cat-stride {to{transform:translateY(-3px) rotate(5deg);}}
+@keyframes cat-roll {to{transform:rotate(360deg);}}
+@media(prefers-reduced-motion:reduce){.cat-progress *{animation:none!important;transition:none!important;}}
+.creator .cat-progress {margin-left:auto;}

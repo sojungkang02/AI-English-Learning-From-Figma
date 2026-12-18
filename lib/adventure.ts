@@ -486,6 +486,7 @@ export const storyChoices = [
 export async function createAdventure(
   user: string,
   input: { storyId?: string; exam?: string; idea?: string; rank?: string; count?: number; category?: string },
+  onProgress?: (percent: number) => void,
 ) {
   setup(user);
   const selected =
@@ -540,7 +541,7 @@ export async function createAdventure(
         },
       ],
     },
-  });
+  }, {onProgress});
   const targets = comic.knowledge.slice(0,wordLimit);
   const tagged = {
     ...comic,

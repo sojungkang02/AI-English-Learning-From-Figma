@@ -24,6 +24,7 @@ test("comic → cloze → independent spelling → saved SRS, rewards and room",
     r.url().endsWith("/api/adventure/create"),
   );
   await page.getByText("生成我的漫画").click();
+  await page.getByRole("button", { name: /生成好了，开始阅读/ }).click();
   const comic = (await (await response).json()).comic;
   await expect(page.locator(".comic-panel")).toHaveCount(6);
   await expect(
@@ -184,6 +185,7 @@ test("custom ideas keep the existing themed generation and individual panel imag
     r.url().endsWith("/api/adventure/create"),
   );
   await page.getByText("生成我的漫画").click();
+  await page.getByRole("button", { name: /生成好了，开始阅读/ }).click();
   const response = await (await created).json();
   expect(response.comic.adventureCustom).toBe(true);
   expect(response.comic.topic).toBe("美食烹饪");

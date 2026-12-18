@@ -7,12 +7,14 @@ export type Settings = {
   exam: string;
 };
 export default function Creator({
-  exam,
+  progress, read, exam,
   busy,
   back,
   submit,
 }: {
   exam: string;
+  progress:number|null;
+  read:()=>void;
   busy: boolean;
   back: () => void;
   submit: (values: Settings) => void;
@@ -39,6 +41,7 @@ export default function Creator({
         className="paper"
         onSubmit={(e) => {
           e.preventDefault();
+          if (busy || progress !== null) return;
           submit({
             exam: values[0],
             category: values[1],
@@ -53,7 +56,7 @@ export default function Creator({
           <p>例如：城市为什么比郊区更热？主题越具体，故事越贴近你的兴趣。</p>
         </div>
         {options.map((row, i) => (
-          <fieldset key={i}>
+          <fieldset key={i} disabled={progress !== null}>
             <legend>
               {["学习目标", "主题类别", "英语水平", "目标词汇数量"][i]}
             </legend>
@@ -82,9 +85,15 @@ export default function Creator({
           </fieldset>
         ))}
         <p>本地模式会匹配最接近的故事主题。</p>
-        <button className="button primary" disabled={busy || !text.trim()}>
+        {progress === null ? <button className="button primary" disabled={busy || !text.trim()}>
           ➜　生成我的漫画
-        </button>
+        </button> : <button type="button" className="cat-progress" disabled={progress < 100} onClick={read}>
+          <span className="cat-fill" style={{width:progress+"%"}}/>
+          <span className="cat-caption">{progress===100?"生成好了，开始阅读 →":progress<45?"AI 正在写故事…":"AI 正在绘制漫画…"} <small>{progress}%</small></span>
+          <span className="cat-track"><span className="cat-runner" style={{left:progress+"%"}}>
+            <img alt="" src="/artwork/themes/cat-1-happy.png"/><i aria-hidden="true"/>
+          </span></span>
+        </button>}
       </form>
     </section>
   );

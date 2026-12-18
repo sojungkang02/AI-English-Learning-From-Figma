@@ -374,6 +374,7 @@ export default function Page() {
   async function navigate(next: View) {
     if(location.hash!==("#"+next)) history.replaceState(history.state,"",location.pathname+(next==="home"?"":"#"+next));
     setView(next);
+    if(!lock.current) setGenerationProgress(null);
     setMobile(false);
     setError("");
     setWordCard(null);
@@ -395,8 +396,11 @@ export default function Page() {
         setBoxes(await api("surprises"));
       });
   }
+  const [generationProgress,setGenerationProgress] = useState<number|null>(null);
   async function generate(custom:Creation) {
     await task(async () => {
+      setGenerationProgress(0);
+      try {
       let result = await api("adventure/create", {
         storyId: story,
         ...custom,
@@ -411,6 +415,7 @@ export default function Page() {
           await new Promise(resolve => setTimeout(resolve, 3000));
           try {
             result = await api(path);
+            if(typeof result.progress==="number") setGenerationProgress(result.progress);
             failures = 0;
           } catch (error) {
             if (++failures < 4 && (error instanceof TypeError ||
@@ -424,9 +429,9 @@ export default function Page() {
       setLesson(null);
       setAnswer("");
       setResultPoints(0);
-      setView("reader");
+      setGenerationProgress(100);
       await refresh();
-      window.scrollTo({ top: 0 });
+      } catch(error){ setGenerationProgress(null); throw error; }
     });
   }
   async function startLesson() {
@@ -811,7 +816,7 @@ export default function Page() {
               )}
             </>
           )}
-          {view==="create" && <Creator exam={exam} busy={busy||!session} back={()=>navigate("topics")} submit={options=>{setExam(options.exam);generate(options)}}/>}
+          {view==="create" && <Creator progress={generationProgress} read={()=>{setGenerationProgress(null);setView("reader");window.scrollTo({top:0});}} exam={exam} busy={busy||!session} back={()=>navigate("topics")} submit={options=>{setExam(options.exam);generate(options)}}/>}
           {view === "topics" && (
             <>
               <Heading

@@ -79,6 +79,7 @@ test("creator opens from the topic shelf and uses the selected word count", asyn
     r.url().endsWith("/api/adventure/create"),
   );
   await page.getByText("生成我的漫画").click();
+  await page.getByRole("button", { name: /生成好了，开始阅读/ }).click();
   expect((await (await created).json()).comic.knowledge).toHaveLength(3);
   await expect(page.locator(".comic-panel")).toHaveCount(6);
 });
