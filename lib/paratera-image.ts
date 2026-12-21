@@ -72,7 +72,8 @@ export class ParateraImage implements ImageProvider {
       const prompt = [
         "16-bit pixel art，复古像素游戏，清晰像素块，深棕描边，暖橙和薄荷绿。关键人物与动作居中，单幅横向儿童漫画，无文字无边框。",
         shot + "：" + scene.split(" Pet expression:")[0].slice(0,260),
-        "角色：" + (cast || "").slice(0,120),
+        ...(context && !pet ? ["主题：" + context.idea.slice(0,120)] : []),
+        "角色外观参考，仅画本镜出场者：" + (cast || "").slice(0,120),
       ].join("\n");
       const image = await parateraImage(prompt);
       step = "download";

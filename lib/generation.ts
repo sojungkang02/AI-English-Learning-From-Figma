@@ -94,7 +94,7 @@ async function generateWithProvider(input:GenerateInput,options:GenerationOption
  for(let offset=0;offset<script.panels.length;){
   const batch=script.panels.slice(offset,offset+(schoolImages && offset===0 ? 1 : 2));
   await Promise.all(batch.map(async(p,j)=>{
-  const i=offset+j;const derived=scenePetState(p.dialogue,i);p.petState={emotion:p.emotion||derived.emotion,action:p.action||derived.action};p.scene+=` Pet expression: ${p.petState.emotion}; pet action: ${p.petState.action}.`;const imageContext={idea:safeInput.idea,genre:input.genre,characters:script.characters,variation,theme:useRemote?undefined:local.topic.id,cast:input.cast,petState:p.petState};
+  const i=offset+j;const derived=scenePetState(p.dialogue,i);p.petState={emotion:p.emotion||derived.emotion,action:p.action||derived.action};if(input.cast)p.scene+=` Pet expression: ${p.petState.emotion}; pet action: ${p.petState.action}.`;const imageContext={idea:safeInput.idea,genre:input.genre,characters:script.characters,variation,theme:useRemote?undefined:local.topic.id,cast:input.cast,petState:p.petState};
   const key=createHash('sha256').update(JSON.stringify({scene:p.scene,style:input.style,provider:schoolImages?selectedImageModel():wantsRemoteImages?'remote':'local',characters:script.characters,variation})).digest('hex');
   let src=imageCache.get(key);for(let attempt=0;!src&&attempt<(schoolImages?1:2);attempt++){try{src=await images.generate(p.scene,i,input.style,imageContext);}catch{}}
   const fallback=!src; if(!src){imageFallbacks++;src=await new MockImage().generate(p.scene,i,input.style,imageContext);}p.image=src;p.cast=input.cast;p.artMode=src.startsWith('data:image/png')?'remote':'local';

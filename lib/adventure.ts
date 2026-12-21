@@ -516,14 +516,15 @@ export async function createAdventure(
   const rank = ["初级","中级","中高级","高级"].indexOf(input.rank ?? "");
   const wordLimit = input.count && [3,5,8].includes(input.count) ? input.count : undefined;
   const category = ["环境","文化","教育","科学与技术"].includes(input.category??"") ? input.category : "";
+  const customIdea = input.idea?.trim();
   const comic = await generateComic({
     exam,
     difficulty: ["A2","B1","B2","C1"][rank] ?? (exam === "IELTS" ? "IELTS 5.5" : "TOEFL 80–100"),
     targetLimit: wordLimit,
-    genre: selected.genre,
+    genre: customIdea ? category || "自选主题" : selected.genre,
     style: "像素",
-    idea: ((input.idea?.trim() || examIdea) + (category ? " "+category : "")).slice(0, 1000),
-    cast: {
+    idea: ((customIdea || examIdea) + (category ? " "+category : "")).slice(0, 1000),
+    cast: customIdea ? undefined : {
       pet: {
         species: p.species,
         name: p.name,
