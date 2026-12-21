@@ -326,6 +326,12 @@ export default function Page() {
     [goal, setGoal] = useState(10),
     [resultPoints, setResultPoints] = useState(0),
     [hint, setHint] = useState("");
+  const [pettingReaction, setPettingReaction] = useState(0);
+  useEffect(() => {
+    if (!pettingReaction) return;
+    const timer = setTimeout(() => setPettingReaction(0), 3600);
+    return () => clearTimeout(timer);
+  }, [pettingReaction]);
   const lock = useRef(false),
     boxRequest = useRef<string | null>(null),
     mounted = useRef(true);
@@ -467,6 +473,7 @@ export default function Page() {
   async function interact(action: string) {
     await task(async () => {
       await api("companion/care", { action });
+      setPettingReaction(previous => action === "pet" ? previous + 1 : 0);
       await refresh();
       setToast(
         (
@@ -1245,8 +1252,9 @@ export default function Page() {
                       species={pet.species}
                       equipped={pet.equipped}
                       level={pet.level}
-                      emotion={companionEmotion(pet)}
+                      emotion={pettingReaction ? "excited" : companionEmotion(pet)}
                       showEmotion={
+                        !!pettingReaction ||
                         pet.sleeping ||
                         pet.hunger < 35 ||
                         pet.cleanliness < 45 ||
