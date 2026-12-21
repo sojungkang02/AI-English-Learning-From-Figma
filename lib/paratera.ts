@@ -5,7 +5,7 @@ export class ParateraError extends Error {}
 
 const model = "DeepSeek-V4.1-Flash";
 const endpoint = "https://llmapi.paratera.com/v1/chat/completions";
-const limit = 200_000_000; // Lifetime total for this ledger, in millionths of CNY.
+const limit = 300_000_000; // Lifetime total for this ledger, in millionths of CNY.
 const maxOutput = 8192;
 const unavailable = "预算记录不可用，已暂停付费请求";
 
