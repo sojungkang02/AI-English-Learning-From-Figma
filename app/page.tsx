@@ -1072,10 +1072,10 @@ export default function Page() {
                 </section>
                 <aside className="learning-aside">
                   {lesson.stage === "cloze" && lesson.knowledge ? (
-                    <Vocabulary
-                      knowledge={lesson.knowledge}
-                      exam={lesson.exam}
-                    />
+                    <details key={lesson.id + "-" + lesson.index}>
+                      <summary className="button">查看提示</summary>
+                      <Vocabulary knowledge={lesson.knowledge} exam={lesson.exam} />
+                    </details>
                   ) : (
                     <section className="paper yellow recall-companion">
                       {heroPet}
