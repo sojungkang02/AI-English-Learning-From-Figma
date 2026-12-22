@@ -1,4 +1,5 @@
 "use client";
+import { previewPractice } from "@/lib/preview-practice";
 import { usePractice } from "../usePractice";
 import { useState, useRef, useEffect } from "react";
 import { PencilLine } from "lucide-react";
@@ -41,7 +42,11 @@ export default function Reader({ comic }: { comic: (typeof comics)[number] }) {
     if (practicing)
       document.getElementById("practice")?.focus({ preventScroll: true });
   }, [practicing]);
-  const lesson = index < 8 ? toefl[index] : ielts[index - 8];
+  const base = index < 8 ? toefl[index] : ielts[index - 8];
+  const [wordIndex, setWordIndex] = useState(0);
+  const multiword = index < 4 || (index >= 8 && index < 12);
+  const lesson = multiword ? previewPractice(base, wordIndex) : base;
+  const hasNext = multiword && wordIndex + 1 < base.vocab.length;
   const [step, setStep] = useState(0);
   const [sentence, setSentence] = useState("");
   const [error, setError] = useState("");
@@ -158,7 +163,7 @@ export default function Reader({ comic }: { comic: (typeof comics)[number] }) {
           <h2>{titles[step]}</h2>
           <>
             <p>
-              {title} ·{" "}
+              {title} · {multiword && `目标词 ${wordIndex + 1}/${base.vocab.length} · `}{" "}
               {step === 4 ? "四步练习完成" : "看画格里的对白，练习理解和运用。"}
             </p>
             <div className="steps">
@@ -236,9 +241,11 @@ export default function Reader({ comic }: { comic: (typeof comics)[number] }) {
                     <button className="button" onClick={start}>
                       重新练习
                     </button>
-                    <a className="button primary" href={back}>
+                    {hasNext ? (
+                      <button className="button primary" onClick={() => { setWordIndex(wordIndex + 1); start(); }}>练习下一个词 →</button>
+                    ) : <a className="button primary" href={back}>
                       继续选{exam === "IELTS" ? "雅思" : "托福"}主题 →
-                    </a>
+                    </a>}
                   </>
                 )}
                 <p role="status">{error}</p>
